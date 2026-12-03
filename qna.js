@@ -10,29 +10,49 @@ const QNA_DEFAULT=[
 ].map(([g,q],i)=>({id:'q'+(i+1),g,q,sang:'',su:''}));
 (function(){
  const root=document.getElementById('qna-list');if(!root)return;
- let rows=QNA_DEFAULT.map(r=>({...r})),edit=false,pw='';
+ let rows=QNA_DEFAULT.map(r=>({...r})),cmts=[],edit=false,tab=null;const open=new Set();
+ const NM={sang:'원상혁',su:'오수연'};
  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const st=document.getElementById('qna-st');
+ const getPw=()=>sessionStorage.getItem('wonsu_pw')||'';
+ let afterPw=null;
+ function askPw(then){if(getPw()){then();return}afterPw=then;document.getElementById('qna-pw').classList.add('on');const i=document.getElementById('qna-pwi');i.value='';setTimeout(()=>i.focus(),30)}
+ const post=async body=>{const r=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw:getPw(),...body})});const j=await r.json();if(!j.ok&&j.ok!==undefined){sessionStorage.removeItem('wonsu_pw')}return j};
  const sync=()=>root.querySelectorAll('.rc-ri').forEach(el=>{const r=rows.find(x=>x.id==el.dataset.id);if(r)el.querySelectorAll('textarea').forEach(t=>r[t.dataset.k]=t.value)});
- const render=()=>{const groups=[...new Set(rows.map(r=>r.g||'추가'))];
-  const done=rows.filter(r=>r.sang&&r.su).length;
-  const line=(r,k,name,cls)=>`<div class="rc-rl ${cls}"><i>${name}</i>${edit?`<textarea data-k="${k}">${esc(r[k])}</textarea>`:`<span>${r[k]?esc(r[k]):'<span class="qe">미입력</span>'}</span>`}</div>`;
-  root.innerHTML=`<div class="rcpt"><div class="rc-rh"><b>원수 문답 정산서</b><small>NO.0429 · 결제 수단: 감정 소모</small></div>`
-  +groups.map(g=>`<div class="rc-rg">[${esc(g)}]</div>`+rows.filter(r=>(r.g||'추가')==g).map(r=>`<div class="rc-ri" data-id="${r.id}"><div class="rc-rq"><b>${String(rows.indexOf(r)+1).padStart(2,'0')}</b><span>${esc(r.q)}</span></div>${line(r,'sang','원상혁','w')}${line(r,'su','오수연','o')}${edit?`<div class="qbtn"><button data-save="${r.id}">저장</button></div>`:''}</div>`).join('')).join('')
+ const grp=r=>r.g||'추가';
+ function thread(r,k){const key=r.id+'|'+k,cs=cmts.filter(c=>c.q==r.id&&c.k==k),isOpen=open.has(key);
+  const tg=`<button class="rc-tg${isOpen?' on':''}" data-th="${key}">댓글 ${cs.length} <span>${isOpen?'−':'+'}</span></button>`;
+  if(!isOpen)return tg;
+  const other=k=='sang'?'su':'sang';
+  return tg+`<div class="rc-th">${cs.map(c=>`<div class="rc-cm"><b class="c${c.w=='sang'?'w':'o'}">${NM[c.w]||esc(c.w)}</b><span>${esc(c.t)}</span>${edit?`<button class="rc-del" data-del="${c.id}" title="댓글 지우기">×</button>`:''}</div>`).join('')}
+   <div class="rc-add" data-key="${key}"><select><option value="${other}">${NM[other]}</option><option value="${k}">${NM[k]}</option></select><input placeholder="댓글 달기" maxlength="300"><button>등록</button></div></div>`}
+ const render=()=>{const groups=[...new Set(rows.map(grp))];if(!groups.includes(tab))tab=groups[0];
+  const list=rows.filter(r=>grp(r)==tab),done=r=>r.sang&&r.su;
+  const line=(r,k,cls)=>`<div class="rc-rl ${cls}"><i>${NM[k]}</i><div class="rc-av">${edit?`<textarea data-k="${k}">${esc(r[k])}</textarea>`:(r[k]?`<span>${esc(r[k])}</span>`:'<span class="qe">미입력</span>')}${r[k]?thread(r,k):''}</div></div>`;
+  root.innerHTML=`<div class="rc-tabs">${groups.map(g=>`<button data-tab="${esc(g)}" class="${g==tab?'on':''}">${esc(g)}</button>`).join('')}</div>`
+  +`<div class="rcpt"><div class="rc-rh"><b>원수 문답 정산서</b><span>[${esc(tab)}]</span></div>`
+  +list.map(r=>`<div class="rc-ri" data-id="${r.id}"><div class="rc-rq"><b>${String(rows.indexOf(r)+1).padStart(2,'0')}</b><span>${esc(r.q)}</span></div>${line(r,'sang','w')}${line(r,'su','o')}${edit?`<div class="qbtn"><button data-save="${r.id}">저장</button></div>`:''}</div>`).join('')
   +(edit?`<div class="qadd"><input id="qnew" placeholder="새 질문을 적어 주세요"><button id="qaddb">질문 추가</button></div>`:'')
-  +`<div class="rc-rt"><span>정산 완료 ${done} / ${rows.length}</span><em>합계 : 최악</em></div><div class="rc-rb">환불 · 교환 불가</div></div>`;
+  +`<div class="rc-rt"><span>소계 ${list.filter(done).length} / ${list.length} · 전체 ${rows.filter(done).length} / ${rows.length}</span><em>합계 : 최악</em></div></div>`;
+  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sync();tab=b.dataset.tab;render()});
+  root.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{const k=b.dataset.th;open.has(k)?open.delete(k):open.add(k);render()});
+  root.querySelectorAll('.rc-add').forEach(f=>{const inp=f.querySelector('input'),btn=f.querySelector('button'),sel=f.querySelector('select');
+   const go=()=>{const t=inp.value.trim();if(!t)return;const [qid,k]=f.dataset.key.split('|');
+    askPw(async()=>{btn.textContent='…';try{const j=await post({type:'cmt',q:qid,k,w:sel.value,t});if(j.ok){cmts.push({id:j.id,q:qid,k,w:sel.value,t});render()}else{btn.textContent='비밀번호 확인';setTimeout(()=>btn.textContent='등록',1500)}}catch(e){btn.textContent='실패';setTimeout(()=>btn.textContent='등록',1500)}})};
+   btn.onclick=go;inp.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)go()}});
+  root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('이 댓글을 지울까요?'))return;const id=b.dataset.del;try{const j=await post({type:'cmtdel',id});if(j.ok){cmts=cmts.filter(c=>c.id!=id);render()}}catch(e){}});
   root.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save,b));
-  const ab=document.getElementById('qaddb');if(ab)ab.onclick=()=>{sync();const v=document.getElementById('qnew').value.trim();if(!v)return;const r={id:'q'+Date.now(),g:'추가',q:v,sang:'',su:''};rows.push(r);render();save(r.id)}};
+  const ab=document.getElementById('qaddb');if(ab)ab.onclick=()=>{sync();const v=document.getElementById('qnew').value.trim();if(!v)return;const r={id:'q'+Date.now(),g:'추가',q:v,sang:'',su:''};rows.push(r);tab='추가';render();save(r.id)}};
  async function load(){if(!QNA_URL){st.textContent='구글 시트 연결 전 · 예시 질문만 보여요';render();return}
-  st.textContent='불러오는 중…';try{const r=await fetch(QNA_URL);const j=await r.json();const m=new Map(j.rows.map(x=>[x.id,x]));
-   rows=QNA_DEFAULT.map(d=>({...d,...(m.get(d.id)||{})}));j.rows.filter(x=>!QNA_DEFAULT.some(d=>d.id==x.id)).forEach(x=>rows.push({g:'추가',...x}));st.textContent='';}catch(e){st.textContent='불러오지 못했어요 · 잠시 뒤 다시 열어 주세요'}render()}
- async function save(id,btn){const el=root.querySelector(`[data-id="${id}"]`),r=rows.find(x=>x.id==id);if(el)el.querySelectorAll('textarea').forEach(t=>r[t.dataset.k]=t.value);
-  if(!QNA_URL){if(btn){btn.textContent='연결 전이라 저장 안 됨';setTimeout(()=>btn.textContent='저장',1500)}return}
-  if(btn)btn.textContent='저장 중…';try{const res=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw,id:r.id,g:r.g,q:r.q,sang:r.sang,su:r.su})});const j=await res.json();
+  st.textContent='불러오는 중…';render();try{const r=await fetch(QNA_URL);const j=await r.json();const m=new Map(j.rows.map(x=>[x.id,x]));
+   rows=QNA_DEFAULT.map(d=>({...d,...(m.get(d.id)||{})}));j.rows.filter(x=>!QNA_DEFAULT.some(d=>d.id==x.id)).forEach(x=>rows.push({g:'추가',...x}));cmts=j.cmts||[];st.textContent='';}catch(e){st.textContent='불러오지 못했어요 · 잠시 뒤 다시 열어 주세요'}render()}
+ async function save(id,btn){sync();const r=rows.find(x=>x.id==id);
+  if(btn)btn.textContent='저장 중…';try{const j=await post({id:r.id,g:r.g,q:r.q,sang:r.sang,su:r.su});
    if(btn)btn.textContent=j.ok?'저장됨':'비밀번호가 달라요';}catch(e){if(btn)btn.textContent='저장 실패'}if(btn)setTimeout(()=>btn.textContent='저장',1500)}
- document.getElementById('qna-edit').onclick=()=>{if(edit){edit=false;document.getElementById('qna-edit').textContent='답 쓰기';render();return}
-  document.getElementById('qna-pw').classList.add('on');document.getElementById('qna-pwi').focus()};
- document.getElementById('qna-pwok').onclick=()=>{pw=document.getElementById('qna-pwi').value;if(!pw)return;edit=true;document.getElementById('qna-pw').classList.remove('on');document.getElementById('qna-edit').textContent='쓰기 끝내기';render()};
- document.getElementById('qna-pwx').onclick=()=>document.getElementById('qna-pw').classList.remove('on');
+ const eb=document.getElementById('qna-edit');
+ eb.onclick=()=>{if(edit){sync();edit=false;eb.textContent='답 쓰기';render();return}askPw(()=>{edit=true;eb.textContent='쓰기 끝내기';render()})};
+ document.getElementById('qna-pwok').onclick=()=>{const v=document.getElementById('qna-pwi').value;if(!v)return;sessionStorage.setItem('wonsu_pw',v);document.getElementById('qna-pw').classList.remove('on');const f=afterPw;afterPw=null;if(f)f()};
+ document.getElementById('qna-pwi').onkeydown=e=>{if(e.key=='Enter')document.getElementById('qna-pwok').click()};
+ document.getElementById('qna-pwx').onclick=()=>{afterPw=null;document.getElementById('qna-pw').classList.remove('on')};
  load();
 })();
