@@ -13,21 +13,16 @@ const QNA_DEFAULT=[
  let rows=QNA_DEFAULT.map(r=>({...r})),edit=false,pw='';
  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const st=document.getElementById('qna-st');
- let tab=null;const open=new Set(['q1']);
- const PLUS='<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
- const sync=()=>root.querySelectorAll('.qa2').forEach(el=>{const r=rows.find(x=>x.id==el.dataset.id);if(r)el.querySelectorAll('textarea').forEach(t=>r[t.dataset.k]=t.value)});
- const render=()=>{const groups=[...new Set(rows.map(r=>r.g||'추가'))];if(!groups.includes(tab))tab=groups[0];
-  const list=rows.filter(r=>(r.g||'추가')==tab);
-  root.innerHTML=`<div class="qtabs">${groups.map(g=>`<button data-tab="${esc(g)}" class="${g==tab?'on':''}">${esc(g)}<i>${rows.filter(r=>(r.g||'추가')==g).length}</i></button>`).join('')}</div>`
-  +list.map(r=>{const isOpen=edit||open.has(r.id),n=String(rows.indexOf(r)+1).padStart(2,'0');return `<div class="qa2${isOpen?' open':''}" data-id="${r.id}"><h4><b>${n}</b><span class="qt">${esc(r.q)}</span><span class="qd"><i class="${r.sang?'w':''}"></i><i class="${r.su?'o':''}"></i></span>${edit?'':`<span class="qx">${isOpen?'접기':'펼치기'}${PLUS}</span>`}</h4><div class="qans">
-   <div class="qw"><small>원상혁</small>${edit?`<textarea data-k="sang">${esc(r.sang)}</textarea>`:(r.sang?esc(r.sang):'<span class="qe">아직 답이 없어요</span>')}</div>
-   <div class="qo"><small>오수연</small>${edit?`<textarea data-k="su">${esc(r.su)}</textarea>`:(r.su?esc(r.su):'<span class="qe">아직 답이 없어요</span>')}</div></div>
-   ${edit?`<div class="qbtn"><button data-save="${r.id}">저장</button></div>`:''}</div>`}).join('')
-  +(edit?`<div class="qadd" style="margin-top:18px"><input id="qnew" placeholder="새 질문을 적어 주세요"><button id="qaddb">질문 추가</button></div>`:'');
-  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{sync();tab=b.dataset.tab;render()});
-  if(!edit)root.querySelectorAll('.qa2 h4').forEach(h=>h.onclick=()=>{const id=h.parentNode.dataset.id;open.has(id)?open.delete(id):open.add(id);render()});
+ const sync=()=>root.querySelectorAll('.rc-ri').forEach(el=>{const r=rows.find(x=>x.id==el.dataset.id);if(r)el.querySelectorAll('textarea').forEach(t=>r[t.dataset.k]=t.value)});
+ const render=()=>{const groups=[...new Set(rows.map(r=>r.g||'추가'))];
+  const done=rows.filter(r=>r.sang&&r.su).length;
+  const line=(r,k,name,cls)=>`<div class="rc-rl ${cls}"><i>${name}</i>${edit?`<textarea data-k="${k}">${esc(r[k])}</textarea>`:`<span>${r[k]?esc(r[k]):'<span class="qe">미입력</span>'}</span>`}</div>`;
+  root.innerHTML=`<div class="rcpt"><div class="rc-rh"><b>원수 문답 정산서</b><small>NO.0429 · 결제 수단: 감정 소모</small></div>`
+  +groups.map(g=>`<div class="rc-rg">[${esc(g)}]</div>`+rows.filter(r=>(r.g||'추가')==g).map(r=>`<div class="rc-ri" data-id="${r.id}"><div class="rc-rq"><b>${String(rows.indexOf(r)+1).padStart(2,'0')}</b><span>${esc(r.q)}</span></div>${line(r,'sang','원상혁','w')}${line(r,'su','오수연','o')}${edit?`<div class="qbtn"><button data-save="${r.id}">저장</button></div>`:''}</div>`).join('')).join('')
+  +(edit?`<div class="qadd"><input id="qnew" placeholder="새 질문을 적어 주세요"><button id="qaddb">질문 추가</button></div>`:'')
+  +`<div class="rc-rt"><span>정산 완료 ${done} / ${rows.length}</span><em>합계 : 최악</em></div><div class="rc-rb">환불 · 교환 불가</div></div>`;
   root.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save,b));
-  const ab=document.getElementById('qaddb');if(ab)ab.onclick=()=>{const v=document.getElementById('qnew').value.trim();if(!v)return;const r={id:'q'+Date.now(),g:'추가',q:v,sang:'',su:''};rows.push(r);tab='추가';render();save(r.id)}};
+  const ab=document.getElementById('qaddb');if(ab)ab.onclick=()=>{sync();const v=document.getElementById('qnew').value.trim();if(!v)return;const r={id:'q'+Date.now(),g:'추가',q:v,sang:'',su:''};rows.push(r);render();save(r.id)}};
  async function load(){if(!QNA_URL){st.textContent='구글 시트 연결 전 · 예시 질문만 보여요';render();return}
   st.textContent='불러오는 중…';try{const r=await fetch(QNA_URL);const j=await r.json();const m=new Map(j.rows.map(x=>[x.id,x]));
    rows=QNA_DEFAULT.map(d=>({...d,...(m.get(d.id)||{})}));j.rows.filter(x=>!QNA_DEFAULT.some(d=>d.id==x.id)).forEach(x=>rows.push({g:'추가',...x}));st.textContent='';}catch(e){st.textContent='불러오지 못했어요 · 잠시 뒤 다시 열어 주세요'}render()}
