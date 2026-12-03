@@ -155,15 +155,28 @@ body{min-height:900px}
 .qtop{display:flex;align-items:center;gap:12px}#qna-st{font:11px ui-monospace,monospace;color:#777}
 .qtop button,.qbtn button,.qadd button,.qpwr button{height:36px;padding:0 16px;border-radius:6px;border:1px solid #b3121b;background:#b3121b;color:#fff;font:13px 'Noto Sans KR',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .qpwr .ghost{background:none;border-color:#444;color:#bbb}
-.qg{margin-bottom:26px}.qgh{font:700 12px ui-monospace,monospace;letter-spacing:3px;color:#888;padding-bottom:8px;border-bottom:1px solid #2a2a2a}
-.qa2{padding:16px 0;border-bottom:1px solid #222}.qa2 h4{font-size:15px;color:#e8e8e8;margin-bottom:10px}
-.qans{display:grid;grid-template-columns:1fr 1fr;gap:14px}.qans>div{padding:10px 12px;background:#191919;border-left:2px solid;font-size:14px;color:#ccc;line-height:1.6;min-height:48px}
-.qw{border-color:#b3121b}.qo{border-color:#6a6890}.qans small{display:block;font:11px ui-monospace,monospace;color:#777;margin-bottom:4px}.qe{color:#555;font-size:12px}
-.qans textarea{width:100%;min-height:60px;background:#111;border:1px solid #333;border-radius:4px;color:#ddd;padding:8px;font:14px 'Noto Sans KR',sans-serif;resize:vertical}
+#qna-list{margin-block:0 auto;align-self:stretch}
+.qtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.qtabs button{height:32px;padding:0 14px;border:1px solid #333;border-radius:16px;background:none;color:#999;font:13px 'Noto Sans KR',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.qtabs button i{font:10px ui-monospace,monospace;font-style:normal;color:#666}
+.qtabs button:hover{border-color:#555;color:#ddd}.qtabs button.on{background:#b3121b;border-color:#b3121b;color:#fff}.qtabs button.on i{color:#ffd0d0}
+.qa2{border-bottom:1px solid #2a2a2a}
+.qa2 h4{display:flex;align-items:center;gap:12px;padding:16px 4px;margin:0;font-size:15px;font-weight:500;color:#e8e8e8;cursor:pointer;user-select:none}
+.qa2 h4:hover{color:#fff}
+.qa2 h4 b{font:700 11px ui-monospace,monospace;color:#777;width:28px;flex:none}
+.qa2 h4 .qd{flex:none;display:flex;gap:4px}.qa2 h4 .qd i{width:6px;height:6px;border-radius:50%;background:#333}.qa2 h4 .qd i.w{background:#b3121b}.qa2 h4 .qd i.o{background:#6d6a90}
+.qa2 h4 .qt{flex:1}
+.qa2 h4 .qx{flex:none;margin-left:auto;font-size:12px;font-weight:400;color:#777;display:flex;align-items:center;gap:6px}
+.qa2 h4 .qx svg{transition:transform .2s}.qa2.open h4 .qx{color:#b3121b}.qa2.open h4 .qx svg{transform:rotate(45deg)}
+.qans{display:none;grid-template-columns:1fr 1fr;gap:10px;padding:0 4px 18px 44px}.qa2.open .qans{display:grid}
+.qans>div{background:#1c1c1e;border-radius:8px;padding:12px 14px;font-size:14px;color:#ccc;line-height:1.6;min-height:48px}
+.qans small{display:block;font:10px ui-monospace,monospace;letter-spacing:2px;margin-bottom:5px}.qw small{color:#d0454c}.qo small{color:#8e8bb5}.qe{color:#555;font-size:12px}
+.qa2 .qbtn{display:none;padding:0 4px 16px}.qa2.open .qbtn{display:flex}
+.qans textarea{width:100%;min-height:60px;background:#161618;border:1px solid #333;border-radius:4px;color:#ddd;padding:8px;font:14px 'Noto Sans KR',sans-serif;resize:vertical}
 .qbtn{display:flex;justify-content:flex-end;margin-top:8px}.qadd{display:grid;grid-template-columns:1fr auto;gap:8px}.qadd input,.qpwb input{height:44px;background:#111;border:1px solid #333;border-radius:6px;color:#ddd;padding:0 12px;font-size:16px}
 .qpw{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}.qpw.on{display:flex}
 .qpwb{width:320px;background:#1c1c1c;border:1px solid #333;border-radius:10px;padding:20px;display:grid;gap:12px}.qpwb b{text-align:center}.qpwr{display:flex;justify-content:center;gap:8px}
-@media (max-width:1100px){.qans{grid-template-columns:1fr}.qtop{flex-direction:column}}
+@media (max-width:1100px){.qans{grid-template-columns:1fr;padding-left:4px}.qtop{flex-direction:column}.qtabs{justify-content:center}}
 /* 궁합 */
 #p-fortune .box{display:flex;flex-direction:column}
 .ftw{flex:1;padding:34px 50px;display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;gap:60px;align-items:center}
@@ -437,7 +450,7 @@ body{min-height:900px}
 <div class="lb" id="lb"><button class="lx" aria-label="닫기"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button><button class="lp" aria-label="이전"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img alt=""><p></p><button class="ln" aria-label="다음"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3L11 8L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
 <script src="street.js?v=20261122a"></script>
 <script src="marker.js?v=20261122e"></script>
-<script src="qna.js?v=20261122a" defer></script>
+<script src="qna.js?v=20261203b" defer></script>
 <script>
 // ── 페이지 전환
 function route(){
