@@ -1,7 +1,8 @@
 // ── 갤러리 그리기 + 이미지 편집 (분류 이동 · 이름 수정 · 삭제 · 드래그 순서)
 // 저장: QNA_URL(구글 시트)이 있으면 시트에, 없으면 이 브라우저에만 저장
 (function(){
- const CATS=[['frame','페어틀'],['pair','공원'],['sang','상혁이네'],['su','수연이네'],['shop','소품샵']];
+ const CATS=[['frame','인물'],['pair','공원'],['sang','상혁이네'],['su','수연이네'],['shop','소품샵'],['diy','DIY키트']];
+ const DURL=id=>'https://lh3.googleusercontent.com/d/'+id+'=w2000';
  const LS='wonsu_gal';
  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  CATS.forEach(([k])=>{if(!GAL[k])GAL[k]=[]});
@@ -17,6 +18,9 @@
   const sh=document.querySelector('[data-shop]');
   if(sh){const T=tiles(GAL.shop);sh.innerHTML=T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>커미션${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join('');
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.it').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
+  const dy=document.querySelector('[data-diy]');
+  if(dy){const T=tiles(GAL.diy||[]);dy.innerHTML=T.length?T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>DIY 키트${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));dy.querySelectorAll('.it').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   slide(0);
  }
  // 페어틀 넘겨보기
@@ -27,15 +31,19 @@
  if(im){document.getElementById('pf-p').onclick=()=>slide(-1);document.getElementById('pf-x').onclick=()=>slide(1);im.onclick=()=>openLB(GAL.frame,pf)}
 
  function apply(g){if(!g)return;CATS.forEach(([k])=>{if(Array.isArray(g[k]))GAL[k]=g[k]})}
+ function mergeDrive(D){const where={};Object.entries(D).forEach(([k,a])=>a.forEach(f=>where[f.id]={k,n:f.n}));const seen=new Set(),moved={};
+  CATS.forEach(([k])=>{GAL[k]=(GAL[k]||[]).filter(x=>{if(!x.id)return true;const w=where[x.id];if(!w)return false;seen.add(x.id);if(w.k!==k){(moved[w.k]=moved[w.k]||[]).push(x);return false}return true})});
+  Object.entries(moved).forEach(([k,a])=>GAL[k].push(...a));
+  Object.entries(D).forEach(([k,a])=>{if(!GAL[k])return;a.forEach(f=>{if(!seen.has(f.id))GAL[k].push({id:f.id,src:DURL(f.id),t:f.n.replace(/\.[^.]+$/,'').replace(/^\d+_/,'')})})})}
  async function load(){
-  try{if(typeof QNA_URL!=='undefined'&&QNA_URL){const r=await fetch(QNA_URL+'?type=gal');const j=await r.json();if(j.gal)apply(j.gal)}
+  try{if(typeof QNA_URL!=='undefined'&&QNA_URL){const r=await fetch(QNA_URL+'?type=gal');const j=await r.json();if(j.gal)apply(j.gal);if(j.drive)mergeDrive(j.drive)}
    else{const v=localStorage.getItem(LS);if(v)apply(JSON.parse(v))}}catch(e){}
   render()}
 
  // 편집 창
  const ov=document.createElement('div');ov.className='ge';ov.innerHTML=`<div class="ge-w">
   <div class="ge-h"><b>이미지 편집</b><div class="ge-tabs">${CATS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('')}</div></div>
-  <div class="ge-bar"><p class="ge-tip">드래그로 순서 바꾸기 · 분류를 고르면 그 칸으로 옮겨져요 · 동그라미로 골라 묶을 수 있어요</p><div class="ge-gb"><button class="ge-grp">선택 묶기</button><button class="ge-ungrp">묶음 풀기</button></div></div>
+  <div class="ge-bar"><p class="ge-tip">드래그로 순서 바꾸기 · 분류를 고르면 그 칸으로 옮겨져요 · 동그라미로 골라 묶을 수 있어요</p><div class="ge-gb"><label class="ge-up">사진 올리기<input type="file" accept="image/*" multiple></label><button class="ge-grp">선택 묶기</button><button class="ge-ungrp">묶음 풀기</button></div></div>
   <div class="ge-list"></div>
   <div class="ge-f"><span class="ge-st"></span><button class="ge-x ghost">취소</button><button class="ge-s">저장</button></div>
   <div class="ge-pw"><div class="qpwb"><b>비밀번호</b><input type="password" placeholder="편집하려면 비밀번호"><div class="qpwr"><button class="ghost ge-pwx">취소</button><button class="ge-pwok">확인</button></div></div></div></div>`;
@@ -56,13 +64,28 @@
    c.querySelector('.ge-n').oninput=e=>arr[i].t=e.target.value;
    c.querySelector('.ge-k').onchange=e=>{const x=arr[i];const mv=x.g?arr.filter(y=>y.g===x.g):[x];W[tab]=arr.filter(y=>!mv.includes(y));W[e.target.value].push(...mv);sel.clear();draw()};
    c.querySelector('.ge-sel').onclick=e=>{e.stopPropagation();sel.has(arr[i])?sel.delete(arr[i]):sel.add(arr[i]);draw()};
-   c.querySelector('.ge-del').onclick=()=>{if(confirm(`'${arr[i].t}' 이미지를 목록에서 뺄까요?`)){arr.splice(i,1);draw()}};
+   c.querySelector('.ge-del').onclick=()=>{if(confirm(`'${arr[i].t}' 이미지를 지울까요? (드라이브 사진도 휴지통으로 가요)`)){arr.splice(i,1);draw()}};
    c.ondragstart=e=>{drag=i;c.classList.add('dr');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',i)};
    c.ondragend=()=>{drag=null;c.classList.remove('dr');list.querySelectorAll('.ov').forEach(o=>o.classList.remove('ov'))};
    c.ondragover=e=>{if(drag===null)return;e.preventDefault();list.querySelectorAll('.ov').forEach(o=>o!==c&&o.classList.remove('ov'));if(drag!==i)c.classList.add('ov')};
    c.ondrop=e=>{e.preventDefault();if(drag===null||drag===i)return;const [x]=arr.splice(drag,1);arr.splice(i,0,x);drag=null;draw()}});
  }
  ov.querySelectorAll('.ge-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;sel.clear();draw()});
+ async function shrink(file){const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const W0=img.naturalWidth,H0=img.naturalHeight,sc=Math.min(1,2000/Math.max(W0,H0)),w=Math.round(W0*sc),h=Math.round(H0*sc);
+  const keep=(file.type=='image/gif'&&file.size<5e6)||(sc===1&&/image\/(jpeg|png|webp)/.test(file.type)&&file.size<2.5e6);
+  let data,mime;if(keep){data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});mime=file.type}
+  else{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);mime=file.type=='image/png'?'image/png':'image/jpeg';data=c.toDataURL(mime,.9)}
+  URL.revokeObjectURL(url);return{b64:data.split(',')[1],mime,w,h}}
+ ov.querySelector('.ge-up input').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  if(!sessionStorage.getItem('wonsu_pw')){pwb.classList.add('on');pwi.value='';setTimeout(()=>pwi.focus(),50);return}
+  const k=tab;let n=0;for(const f of files){n++;st.textContent=`올리는 중 ${n} / ${files.length}…`;
+   try{const s0=await shrink(f);const name=f.name.replace(/\.[^.]+$/,'');const ext=s0.mime=='image/png'?'png':s0.mime=='image/gif'?'gif':s0.mime=='image/webp'?'webp':'jpg';
+    const r=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'gup',pw:sessionStorage.getItem('wonsu_pw')||'',k,name:name+'.'+ext,mime:s0.mime,b64:s0.b64})});const j=await r.json();
+    if(!j.ok){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}
+    const x={id:j.id,src:DURL(j.id),t:name,w:s0.w,h:s0.h};W[k].push(x);if(G0){(G0[k]=G0[k]||[]).push(JSON.parse(JSON.stringify(x)))}GAL[k].push(x);if(tab==k)draw()}
+   catch(err){st.textContent=`'${f.name}' 올리기 실패`;return}}
+  st.textContent=`${files.length}장 올렸어요 · 드라이브 갤러리 폴더에 저장됨`;render()};
  ov.querySelector('.ge-grp').onclick=()=>{const arr=W[tab],picked=arr.filter(x=>sel.has(x));if(picked.length<2){st.textContent='두 장 이상 골라 주세요';return}
   const g='g'+Date.now().toString(36);const first=arr.indexOf(picked[0]);const rest=arr.filter(x=>!sel.has(x));picked.forEach(x=>x.g=g);
   const pos=rest.filter((x,k)=>arr.indexOf(x)<first).length;rest.splice(pos,0,...picked);W[tab]=rest;sel.clear();st.textContent='';draw()};
@@ -83,6 +106,10 @@
    try{const r=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'gal',pw:sessionStorage.getItem('wonsu_pw')||'',gal:g})});const j=await r.json();
     if(!j.ok){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}if(j.gal)g=j.gal}catch(e){st.textContent='저장 실패 · 다시 눌러 주세요';return}}
   else localStorage.setItem(LS,JSON.stringify(g));
+  if(typeof QNA_URL!=='undefined'&&QNA_URL&&G0){const pos=o=>{const m={};CATS.forEach(([k])=>(o[k]||[]).forEach(x=>{if(x.id)m[x.id]=k}));return m};const a=pos(G0),b=pos(W);
+   const del=Object.keys(a).filter(id=>!b[id]),mv=Object.keys(b).filter(id=>a[id]&&a[id]!==b[id]).map(id=>({id,k:b[id]}));
+   const P=body=>fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw:sessionStorage.getItem('wonsu_pw')||'',...body})});
+   try{if(del.length)await P({type:'gdel',ids:del});if(mv.length)await P({type:'gmv',mv})}catch(e){}}
   apply(g);render();close()};
  document.querySelectorAll('.ge-open').forEach(b=>b.onclick=()=>openEd(b.dataset.tab));
  addEventListener('keydown',e=>{if(e.key=='Escape'&&ov.classList.contains('on')&&!document.getElementById('lb').classList.contains('on'))close()});
