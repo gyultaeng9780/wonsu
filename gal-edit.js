@@ -87,19 +87,25 @@
  }
  ov.querySelectorAll('.ge-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;sel.clear();draw()});
  async function shrink(file){const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
-  const W0=img.naturalWidth,H0=img.naturalHeight,sc=Math.min(1,2000/Math.max(W0,H0)),w=Math.round(W0*sc),h=Math.round(H0*sc);
-  const keep=(file.type=='image/gif'&&file.size<5e6)||(sc===1&&/image\/(jpeg|png|webp)/.test(file.type)&&file.size<2.5e6);
+  const W0=img.naturalWidth,H0=img.naturalHeight,sc=Math.min(1,1600/Math.max(W0,H0)),w=Math.round(W0*sc),h=Math.round(H0*sc);
+  const keep=(file.type=='image/gif'&&file.size<5e6)||(sc===1&&/image\/(jpeg|png|webp)/.test(file.type)&&file.size<1.2e6);
   let data,mime;if(keep){data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});mime=file.type}
-  else{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);mime=file.type=='image/png'?'image/png':'image/jpeg';data=c.toDataURL(mime,.9)}
+  else{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);mime=file.type=='image/png'?'image/png':'image/jpeg';data=c.toDataURL(mime,.86)}
   URL.revokeObjectURL(url);return{b64:data.split(',')[1],mime,w,h}}
  ov.querySelector('.ge-up input').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
   if(!sessionStorage.getItem('wonsu_pw')){pwb.classList.add('on');pwi.value='';setTimeout(()=>pwi.focus(),50);return}
-  const k=tab;let n=0;for(const f of files){n++;st.textContent=`올리는 중 ${n} / ${files.length}…`;
+  const k=tab,R=new Array(files.length);let done=0,next=0,flushed=0,bad=null;st.textContent=`올리는 중 0 / ${files.length}…`;
+  const flush=()=>{while(flushed<R.length&&R[flushed]!==undefined){const x=R[flushed++];if(!x)continue;W[k].push(x);if(G0){(G0[k]=G0[k]||[]).push(JSON.parse(JSON.stringify(x)))}GAL[k].push(x)}if(tab==k)draw()};
+  const one=async i=>{const f=files[i];
    try{const s0=await shrink(f);const name=f.name.replace(/\.[^.]+$/,'');const ext=s0.mime=='image/png'?'png':s0.mime=='image/gif'?'gif':s0.mime=='image/webp'?'webp':'jpg';
     const r=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'gup',pw:sessionStorage.getItem('wonsu_pw')||'',k,name:name+'.'+ext,mime:s0.mime,b64:s0.b64})});const j=await r.json();
-    if(!j.ok){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}
-    const x={id:j.id,src:DURL(j.id),t:name,w:s0.w,h:s0.h};W[k].push(x);if(G0){(G0[k]=G0[k]||[]).push(JSON.parse(JSON.stringify(x)))}GAL[k].push(x);if(tab==k)draw()}
-   catch(err){st.textContent=`'${f.name}' 올리기 실패`;return}}
+    if(!j.ok){bad='pw';R[i]=null}else R[i]={id:j.id,src:DURL(j.id),t:name,w:s0.w,h:s0.h}}
+   catch(err){bad=bad||f.name;R[i]=null}
+   done++;st.textContent=`올리는 중 ${done} / ${files.length}…`;flush()};
+  const worker=async()=>{while(next<files.length&&bad!=='pw')await one(next++)};
+  await Promise.all([worker(),worker(),worker()]);render();
+  if(bad==='pw'){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}
+  if(bad){st.textContent=`'${bad}' 올리기 실패 · 나머지는 올라갔어요`;return}
   st.textContent=`${files.length}장 올렸어요 · 드라이브 갤러리 폴더에 저장됨`;render()};
  ov.querySelector('.ge-grp').onclick=()=>{const arr=W[tab],picked=arr.filter(x=>sel.has(x));if(picked.length<2){st.textContent='두 장 이상 골라 주세요';return}
   const g='g'+Date.now().toString(36);const first=arr.indexOf(picked[0]);const rest=arr.filter(x=>!sel.has(x));picked.forEach(x=>x.g=g);
@@ -107,7 +113,8 @@
  ov.querySelector('.ge-ungrp').onclick=()=>{const arr=W[tab];const gs=new Set(arr.filter(x=>sel.has(x)&&x.g).map(x=>x.g));if(!gs.size){st.textContent='풀 묶음의 이미지를 골라 주세요';return}
   arr.forEach(x=>{if(gs.has(x.g))delete x.g});sel.clear();st.textContent='';draw()};
  let G0=null;
- async function openEd(k){tab=k||'frame';ov.classList.add('on');st.textContent='최신 내용 불러오는 중…';await load();G0=JSON.parse(JSON.stringify(GAL));W=JSON.parse(JSON.stringify(GAL));sel=new Set();st.textContent='';draw();ov.classList.add('on');
+ async function openEd(k){tab=k||'frame';const snap=()=>{G0=JSON.parse(JSON.stringify(GAL));W=JSON.parse(JSON.stringify(GAL));sel=new Set()};snap();draw();ov.classList.add('on');st.textContent='최신 내용 확인 중…';
+  load().then(()=>{if(!ov.classList.contains('on'))return;const same=JSON.stringify(W)===JSON.stringify(G0);if(same){snap();draw()}st.textContent=same?'':'다른 곳에서 바뀐 내용이 있어요 · 저장하면 합쳐져요'});
   if(!sessionStorage.getItem('wonsu_pw')&&typeof QNA_URL!=='undefined'&&QNA_URL){pwb.classList.add('on');pwi.value='';setTimeout(()=>pwi.focus(),50)}}
  const close=()=>ov.classList.remove('on');
  pwb.querySelector('.ge-pwx').onclick=()=>{pwb.classList.remove('on');close()};
@@ -117,15 +124,18 @@
  ov.querySelector('.ge-s').onclick=async()=>{
   let g={};CATS.forEach(([k])=>{if(!G0||JSON.stringify(W[k])!==JSON.stringify(G0[k]))g[k]=W[k]});
   if(!Object.keys(g).length){close();return}
-  if(typeof QNA_URL!=='undefined'&&QNA_URL){st.textContent='저장 중…';
-   try{const r=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'gal',pw:sessionStorage.getItem('wonsu_pw')||'',gal:g})});const j=await r.json();
-    if(!j.ok){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}if(j.gal)g=j.gal}catch(e){st.textContent='저장 실패 · 다시 눌러 주세요';return}}
-  else localStorage.setItem(LS,JSON.stringify(g));
-  if(typeof QNA_URL!=='undefined'&&QNA_URL&&G0){const pos=o=>{const m={};CATS.forEach(([k])=>(o[k]||[]).forEach(x=>{if(x.id)m[x.id]=k}));return m};const a=pos(G0),b=pos(W);
-   const del=Object.keys(a).filter(id=>!b[id]),mv=Object.keys(b).filter(id=>a[id]&&a[id]!==b[id]).map(id=>({id,k:b[id]}));
-   const P=body=>fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw:sessionStorage.getItem('wonsu_pw')||'',...body})});
-   try{if(del.length)await P({type:'gdel',ids:del});if(mv.length)await P({type:'gmv',mv})}catch(e){}}
-  apply(g);render();close()};
+  if(!(typeof QNA_URL!=='undefined'&&QNA_URL)){localStorage.setItem(LS,JSON.stringify(g));apply(g);render();close();return}
+  const pw=sessionStorage.getItem('wonsu_pw')||'';
+  const pos=o=>{const m={};CATS.forEach(([k])=>(o[k]||[]).forEach(x=>{if(x.id)m[x.id]=k}));return m};const a=pos(G0||{}),b=pos(W);
+  const del=Object.keys(a).filter(id=>!b[id]),mv=Object.keys(b).filter(id=>a[id]&&a[id]!==b[id]).map(id=>({id,k:b[id]}));
+  const P=body=>fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw,...body})}).then(r=>r.json());
+  apply(JSON.parse(JSON.stringify(g)));render();close();toast('저장 중…');
+  try{const [j]=await Promise.all([P({type:'gal',gal:g}),del.length?P({type:'gdel',ids:del}):null,mv.length?P({type:'gmv',mv}):null]);
+   if(!j||!j.ok){sessionStorage.removeItem('wonsu_pw');toast('비밀번호가 달라 저장되지 않았어요',1);load();return}
+   if(j.gal){apply(j.gal);render()}toast('저장됐어요')}
+  catch(e){toast('저장 실패 · 다시 열어 저장해 주세요',1);load()}};
+ const tw=document.createElement('div');tw.className='gtoast';document.body.appendChild(tw);let tt;
+ function toast(m,err){tw.textContent=m;tw.classList.toggle('err',!!err);tw.classList.add('on');clearTimeout(tt);if(m!=='저장 중…')tt=setTimeout(()=>tw.classList.remove('on'),err?4000:1800)}
  document.querySelectorAll('.ge-open').forEach(b=>b.onclick=()=>openEd(b.dataset.tab));
  addEventListener('keydown',e=>{if(e.key=='Escape'&&ov.classList.contains('on')&&!document.getElementById('lb').classList.contains('on'))close()});
 
