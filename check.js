@@ -14,12 +14,14 @@
  function askPw(then){if(getPw()){then();return}afterPw=then;document.getElementById('ck-pw').classList.add('on');const i=document.getElementById('ck-pwi');i.value='';setTimeout(()=>i.focus(),30)}
  const post=async body=>{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw:getPw(),...body})});const j=await r.json();if(j.ok===false)sessionStorage.removeItem('wonsu_pw');return j};
  const setMemos=list=>{memos={};(list||[]).forEach(m=>memos[m.r+m.side]=m.t)};
+ const CK='wonsu_chk';let svT;
+ const saveCache=()=>{clearTimeout(svT);svT=setTimeout(()=>{try{if(data)localStorage.setItem(CK,JSON.stringify({...data,memos:Object.entries(memos).map(([k,t])=>({r:k.slice(0,-1),side:k.slice(-1),t}))}))}catch(e){}},300)};
  function pct(s){let a=0,m=0;data.secs.forEach(sec=>{const w=W[sec.n]||1;m+=sec.items.length*4*w;sec.items.forEach(it=>{if(it[s]>=0)a+=PT[it[s]]*w})});return m?Math.round(a/m*100):0}
  function cats(){const c=document.getElementById('ck-cats');if(!c)return;c.innerHTML=CATS.map((x,i)=>`<button class="ck-cat ${x.id==cat?'on':''}" data-c="${x.id}"><i>${String(i+1).padStart(2,'0')}</i>${x.name}</button>`).join('');c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash='check-'+b.dataset.c})}
- function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];const pc=cat;if(id&&CATS.some(x=>x.id==id))cat=id;if(pc!==cat){edit=false;open=null}cats();lbl();if(data)render()}
+ function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];const pc=cat;if(id&&CATS.some(x=>x.id==id))cat=id;if(pc!==cat){edit=false;open=null}cats();lbl();if(data||cat=='sh'||cat=='tc')setTimeout(render,0)}
  function lbl(){if(st)st.textContent=cat=='sh'?'원수 성향표':cat=='tc'?'부위별 터치 반응':'가능충 농도 체크리스트';if(eb)eb.textContent=(cat=='sh'||cat=='tc')?(edit?'수정 끝내기':'글 수정'):(edit?'체크 끝내기':'체크하기')}
  addEventListener('hashchange',fromHash);fromHash();
- let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(cat=='tc'&&data&&!(document.activeElement&&document.activeElement.isContentEditable))render()},200)});
+ let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(cat=='tc'&&!(document.activeElement&&document.activeElement.isContentEditable))render()},200)});
  const SH=[['식욕',55,'증량 할 땐 많이 먹음',15,'정말 딱 살기위해 먹는다',['소식','대식가']],['수면욕',46,'평범함',24,'12시에 자고 새벽 5~6시에 일어날듯',['잠없음','잠많음']],['건강',87,'복싱함',40,'앉아서 하루종일 일만해서... 그래도 주 1회 조깅할 듯',['겨우 살아있음','건강 튼튼!']],['성격',77,'성격 안좋음 싸가지 없음',100,'어린애가 오수연 보다가 울듯 너무 어두워서',['착하거나 밝음','나쁘거나 어두움']],['애교',100,'?',100,'단 0.1도 없음',['애교쟁이','애교가뭐지']],['친화력',41,'평범함',4,'존재감부터 없는데 친해질 의지도 없음',['슈퍼 아싸','슈퍼 인싸']],['성욕',70,'?',0,'진짜 으... 할듯',['거의없음','불끈불끈']],
   ['재력',67,'체육관 운영함',72,'집안부터 땅부자',['한푼도 없다','재벌']],['두뇌',53,'평범함',88,'멍청한 사람 이해못함',['맹충맹충','천재']],['감수성',9,'슬픈거 봐도 안움',1,'눈물샘 말라서 안구건조증 있을듯',['매마름','넘쳐남']],['미술',14,'완전 못함',61,'안목은 있음. 근데 실천은 못함',['엉망진창','예술가급']],['공설외모',68,'?',61,'표정이라곤 부정적인 거 밖에 없어서...',['못생김','아름다움']],['요리',40,'평범함',38,'요리. 라는 행위를 거의 스스로 하지 않음. 근데 레시피는 잘봐서 평타',['망금술사','셰프급']],['도덕성',40,'?',49,'법이 있으니까 지킨다 느낌',['거의없음','법 없이도 사실분']]];
  const SHG=[['gallery/sang/sang14.jpg','원상혁 성향표 1'],['gallery/sang/sang15.jpg','원상혁 성향표 2'],['gallery/sh/su1.jpg','오수연 성향표 1'],['gallery/sh/su2.jpg','오수연 성향표 2']];
@@ -59,9 +61,10 @@
    p.onblur=async()=>{const v=p.innerText.replace(/\n+$/,'').trim(),cur=g(r,s,d);if(v===cur)return;const t=v===d?'':v;
     try{const j=await post({type:'chkm',r,side:s,t});if(j.ok===false){flash('비밀번호가 달라요');return}memos[r+s]=t;if(!v)p.textContent=d;flash('저장됐어요')}catch(e){flash('저장 실패')}}})}
  function render(){
+  if(cat=='sh'){renderSH();saveCache();return}
+  if(cat=='tc'){renderTC();saveCache();return}
   if(!data){root.innerHTML='<div class="ck-load">불러오는 중…</div>';return}
-  if(cat=='sh'){renderSH();return}
-  if(cat=='tc'){renderTC();return}
+  saveCache();
   const sec=data.secs.find(s=>s.n==tab);
   const sp=(x,s)=>{let a=0;x.items.forEach(i=>{if(i[s]>=0)a+=PT[i[s]]});return x.items.length?Math.round(a/(x.items.length*4)*100):0};
   const TA=pct('a'),TB=pct('b'),TC=Math.round((TA+TB)/2);
@@ -114,5 +117,6 @@
  document.getElementById('ck-pwi').onkeydown=e=>{if(e.key=='Enter')document.getElementById('ck-pwok').click()};
  document.getElementById('ck-pwx').onclick=()=>{afterPw=null;document.getElementById('ck-pw').classList.remove('on')};
  render();
- fetch(URL_+'?type=chk').then(r=>r.json()).then(j=>{data=j.chk;setMemos(j.chk.memos);render()}).catch(()=>{root.innerHTML='<div class="ck-load">체크리스트를 불러오지 못했어요</div>'});
+ try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.secs){data=c;setMemos(c.memos);render()}}catch(e){}
+ fetch(URL_+'?type=chk').then(r=>r.json()).then(j=>{if(edit&&document.activeElement&&document.activeElement.isContentEditable){data=j.chk;return}data=j.chk;setMemos(j.chk.memos);render();saveCache()}).catch(()=>{if(!data)root.innerHTML='<div class="ck-load">체크리스트를 불러오지 못했어요</div>'});
 })();
