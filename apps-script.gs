@@ -90,7 +90,7 @@ function cmSh() {
 function authorizeChecklist() { chkRead(); }
 
 // ── 갤러리 사진: 드라이브 원수/갤러리/(인물·상혁이네·수연이네·공원·소품샵·DIY키트) 폴더
-const GAL_FOLDERS = { frame: '인물', sang: '상혁이네', su: '수연이네', pair: '공원', shop: '소품샵', diy: 'DIY키트' };
+const GAL_FOLDERS = { frame: '인물', sang: '상혁이네', su: '수연이네', pair: '공원', shop: '소품샵', token: '토큰', diy: 'DIY키트' };
 function galRoot() {
   const p = PropertiesService.getScriptProperties(); const id = p.getProperty('GAL_ROOT');
   if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }

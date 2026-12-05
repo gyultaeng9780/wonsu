@@ -1,7 +1,7 @@
 // ── 갤러리 그리기 + 이미지 편집 (분류 이동 · 이름 수정 · 삭제 · 드래그 순서)
 // 저장: QNA_URL(구글 시트)이 있으면 시트에, 없으면 이 브라우저에만 저장
 (function(){
- const CATS=[['frame','인물'],['pair','공원'],['sang','상혁이네'],['su','수연이네'],['shop','소품샵'],['diy','DIY키트']];
+ const CATS=[['frame','인물'],['pair','공원'],['sang','상혁이네'],['su','수연이네'],['shop','소품샵 일러스트'],['token','소품샵 토큰'],['diy','DIY키트']];
  const DURL=id=>'https://lh3.googleusercontent.com/d/'+id+'=w2000';
  const LS='wonsu_gal';
  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -19,6 +19,9 @@
   if(sh){const T=tiles(GAL.shop);const nm=t=>esc(String(t||'').replace(/_.*$/,''));
    sh.innerHTML=T.length?T.map((m,i)=>`<div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><b>${nm(m[0].t)}</b><div class="bc"><span>WS-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.gtag').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
+  const tk=document.querySelector('[data-token]');
+  if(tk){const T=tiles(GAL.token||[]);tk.innerHTML=T.length?T.map((m,i)=>`<div class="zb${m.length>1?' grp':''}" data-i="${i}"><div class="hc"><b>TOKEN ${String(i+1).padStart(2,'0')}</b><span>${esc(String(m[0].t||'').replace(/_.*$/,''))}</span></div><div class="zp"></div><div class="pk"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div></div>`).join(''):'<div class="gnone">아직 토큰이 없어요</div>';
+   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));tk.querySelectorAll('.zb').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const dy=document.querySelector('[data-diy]');
   if(dy){const T=tiles(GAL.diy||[]);dy.innerHTML=T.length?T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>DIY 키트${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));dy.querySelectorAll('.it').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
