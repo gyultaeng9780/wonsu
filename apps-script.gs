@@ -9,7 +9,7 @@ const CHK_ROWS = [[17, 41, 'MILD'], [44, 68, 'MEDIUM'], [71, 85, 'SPICY']];
 const CHK_TXT = { a: 'M5', b: 'V5', rel: 'M12', pair: 'Z2' };
 function doGet(e) {
   if (e && e.parameter && e.parameter.type === 'gal') { const v = galSh().getRange('A1').getValue(); return out({ gal: v ? JSON.parse(v) : null, drive: galListCached() }); }
-  if (e && e.parameter && e.parameter.type === 'chk') return out(chkRead());
+  if (e && e.parameter && e.parameter.type === 'chk') return out(chkCached());
   const sh = getSh();
   const v = sh.getDataRange().getValues();
   const rows = v.slice(1).filter(r => r[0]).map(r => ({ id: String(r[0]), g: r[1], q: r[2], sang: r[3], su: r[4] }));
@@ -24,9 +24,9 @@ function doPost(e) {
   if (d.type === 'gup') { if (!GAL_FOLDERS[d.k] || !/^image\//.test(d.mime || '')) return out({ ok: false, err: 'bad' }); const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'image/jpeg', d.name || 'image.jpg'); const f = galFolder(d.k).createFile(blob); galBust(); return out({ ok: true, id: f.getId() }); }
   if (d.type === 'gdel') { (d.ids || []).forEach(id => { try { const f = DriveApp.getFileById(id); if (inGal(f)) f.setTrashed(true); } catch (x) {} }); galBust(); return out({ ok: true }); }
   if (d.type === 'gmv') { (d.mv || []).forEach(m => { try { const f = DriveApp.getFileById(m.id); if (inGal(f) && GAL_FOLDERS[m.k]) f.moveTo(galFolder(m.k)); } catch (x) {} }); galBust(); return out({ ok: true }); }
-  if (d.type === 'chk') { chkWrite(d); return out(Object.assign({ ok: true }, chkRead())); }
+  if (d.type === 'chk') { chkWrite(d); const r = chkRead(); chkPut(r); return out(Object.assign({ ok: true }, r)); }
   if (d.type === 'chkt') { const k = CHK_TXT[d.k]; if (k) chkSh().getRange(k).setValue(d.t || ''); return out({ ok: true }); }
-  if (d.type === 'chkm') { const c = cmSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((m, k) => k > 0 && Number(m[0]) === Number(d.r) && String(m[1]) === String(d.side)); if (j > 0) { if (d.t) c.getRange(j + 1, 1, 1, 4).setValues([[Number(d.r), d.side, d.t, new Date()]]); else c.deleteRow(j + 1); } else if (d.t) c.appendRow([Number(d.r), d.side, d.t, new Date()]); return out({ ok: true }); }
+  if (d.type === 'chkm') { const c = cmSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((m, k) => k > 0 && Number(m[0]) === Number(d.r) && String(m[1]) === String(d.side)); if (j > 0) { if (d.t) c.getRange(j + 1, 1, 1, 4).setValues([[Number(d.r), d.side, d.t, new Date()]]); else c.deleteRow(j + 1); } else if (d.t) c.appendRow([Number(d.r), d.side, d.t, new Date()]); chkMemoCache(d); return out({ ok: true }); }
   if (d.type === 'cmt') { const id = 'c' + Date.now(); cmtSh().appendRow([id, d.q, d.k, d.w, d.t, new Date()]); return out({ ok: true, id }); }
   if (d.type === 'cmtdel') { const c = cmtSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id)); if (j > 0) c.deleteRow(j + 1); return out({ ok: true }); }
   const lk = LockService.getScriptLock(); lk.waitLock(10000);
@@ -87,6 +87,9 @@ function cmSh() {
   if (!sh) { sh = ss.insertSheet('체크메모'); sh.appendRow(['시트 줄', '누구(a=상혁,b=수연)', '메모', '쓴 때']); }
   return sh;
 }
+function chkCached() { const v = CacheService.getScriptCache().get('chk'); if (v) return JSON.parse(v); const r = chkRead(); chkPut(r); return r; }
+function chkPut(r) { try { CacheService.getScriptCache().put('chk', JSON.stringify(r), 600); } catch (x) {} }
+function chkMemoCache(d) { const c = CacheService.getScriptCache(), v = c.get('chk'); if (!v) return; const r = JSON.parse(v), m = r.chk.memos.filter(x => !(Number(x.r) === Number(d.r) && String(x.side) === String(d.side))); if (d.t) m.push({ r: Number(d.r), side: String(d.side), t: String(d.t) }); r.chk.memos = m; chkPut(r); }
 function authorizeChecklist() { chkRead(); }
 
 // ── 갤러리 사진: 드라이브 원수/갤러리/(인물·상혁이네·수연이네·공원·소품샵·DIY키트) 폴더
