@@ -382,6 +382,22 @@ body{min-height:900px}
 .gal.sq .gi span{inset:0;padding:10px 10px 11px;background:none;border:2px solid var(--ac);display:flex;align-items:center;justify-content:center;font:14px 'Noto Sans KR',sans-serif;color:#fff;word-break:keep-all}
 .gal.sq .gi:hover:after{opacity:0}
 @media (max-width:1100px){.gal.sq{grid-template-columns:repeat(3,1fr);gap:3px}.gal.sq .gi span{font-size:12px}}
+/* 성향표 비교 */
+.sh{max-width:860px;margin:0 auto}
+.sh-lg{display:flex;justify-content:center;align-items:center;gap:16px;margin:0 0 28px}.sh-lg span{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px 1.3px 4px;border-radius:18px;font:700 13px 'Noto Sans KR',sans-serif;color:#fff}.sh-lg .a{background:#b3121b}.sh-lg .b{background:#6f6ab4}.sh-lg i{width:28px;height:28px;border-radius:50%;background:center 18%/cover;box-shadow:0 0 0 2px #fff}.sh-lg b{font:800 18px 'Noto Serif KR',serif;color:#888}
+.sh-tip{margin:-12px 0 20px;text-align:center;font:12px 'Noto Sans KR',sans-serif;color:#888}
+.sh-g{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.sh-c{background:#e9e6df;color:#2a2a2a;border-radius:4px;padding:16px;box-shadow:0 6px 14px #0007}
+.sh-c h5{margin:0 0 8px;font:700 15px 'Noto Sans KR',sans-serif}
+.sh-r{display:grid;grid-template-columns:40px 1fr 32px;gap:8px;align-items:center;margin:4px 0}.sh-r em{font:700 11px 'Noto Sans KR',sans-serif;font-style:normal}.sh-r b{font:800 15px var(--mono);text-align:right}
+.sh-b{height:8px;background:#d3cfc6;border-radius:4px;overflow:hidden}.sh-b i{display:block;height:100%}
+.sh-r.a em,.sh-r.a b{color:#b3121b}.sh-r.a .sh-b i{background:#b3121b}.sh-r.b em,.sh-r.b b{color:#6f6ab4}.sh-r.b .sh-b i{background:#6f6ab4}
+.sh-t{margin:0 0 0 48px;padding:2px 4px;border-radius:3px;font:11.5px/1.5 'Noto Sans KR',sans-serif;word-break:keep-all;outline:0}.sh-t.a{color:#8a3d43}.sh-t.b{color:#55508c}
+.sh.ed .sh-t{box-shadow:inset 0 0 0 1px #c3bdb2;background:#f3f1eb;cursor:text}.sh.ed .sh-t:focus{box-shadow:inset 0 0 0 1.5px #b3121b;background:#fff}.sh.ed .sh-t.b:focus{box-shadow:inset 0 0 0 1.5px #6f6ab4}
+.sh-s{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px dashed #c9c5bc;font:11px 'Noto Sans KR',sans-serif;color:#888}
+.sh-gal{margin-top:48px;padding-top:24px;border-top:1px solid #2e2e31}.sh-gal h4{display:flex;align-items:center;gap:10px;margin:0 0 16px;font:700 15px 'Noto Sans KR',sans-serif;color:#ddd}.sh-gal h4 i{font:11px var(--mono);font-style:normal;letter-spacing:2px;color:#b3121b}
+.sh-th{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.sh-th figure{margin:0;background:#1c1c1e;border:1px solid #2e2e31;border-radius:6px;padding:8px;cursor:zoom-in}.sh-th img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:3px}.sh-th figcaption{margin-top:8px;font:12px 'Noto Sans KR',sans-serif;color:#aaa;text-align:center}
+@media (max-width:1100px){.sh-g{grid-template-columns:1fr}.sh-th{grid-template-columns:repeat(2,1fr)}}
 /* 소품샵 상품 택 */
 .tags{display:flex;flex-wrap:wrap;gap:30px 24px;justify-content:center;padding-top:10px}
 .tags .gtag{position:relative;width:230px;background:#e9e6df;color:#2a2a2a;border-radius:6px 6px 10px 10px;padding:34px 14px 14px;clip-path:polygon(22% 0,78% 0,100% 12%,100% 100%,0 100%,0 12%);box-shadow:0 10px 20px #0008;cursor:zoom-in;transition:transform .2s}
@@ -472,6 +488,7 @@ body{min-height:900px}
  <a href="#qna" data-p="qna">문답</a>
  <a href="#check" data-p="check">체크리스트</a>
  <a href="#check-gn" class="sub" data-p="check-gn"><span class="tree">└ </span>가능충 농도</a>
+ <a href="#check-sh" class="sub" data-p="check-sh"><span class="tree">└ </span>성향표</a>
  <a href="#fortune" data-p="fortune">궁합</a>
  <a href="#home" data-p="home">주거지역</a>
  <a href="#home-a" class="sub" data-p="home-a"><span class="tree">└ </span>상혁이네</a>
@@ -580,12 +597,12 @@ body{min-height:900px}
 <script src="street.js?v=20261122a"></script>
 <script src="marker.js?v=20261122e"></script>
 <script src="qna.js?v=20261205a" defer></script>
-<script src="check.js?v=20261205d" defer></script>
+<script src="check.js?v=20261205e" defer></script>
 <script>
 // ── 페이지 전환
 function route(){
  const h=(location.hash||'#main').slice(1);
- const map={'check-gn':1};const p=h.startsWith('check')?'check':h;
+ const map={'check-gn':1,'check-sh':1};const p=h.startsWith('check')?'check':h;
  const el=document.getElementById('p-'+p)?p:'main';
  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+el));
  document.querySelectorAll('.side a[data-p]').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(!a.classList.contains('sub')&&a.dataset.p===el&&!map[h])));

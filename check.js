@@ -4,7 +4,7 @@
  const ORIG='https://docs.google.com/spreadsheets/d/1Ci3visIft-cLCXHiMeNcIPE5xJLnS-s54sSX3_SgY4I/edit';
  const L=['완전 가능','가능','하면 해','불가능','완전 불가능'],PT=[4,3,2,.5,0],W={MILD:1,MEDIUM:2,SPICY:4};
  const NM={a:'원상혁',b:'오수연'};
- const CATS=[{id:'gn',name:'가능충 농도'}]; // 체크리스트를 더 만들면 여기에 추가
+ const CATS=[{id:'gn',name:'가능충 농도'},{id:'sh',name:'성향표'}]; // 체크리스트를 더 만들면 여기에 추가
  let cat='gn';
  let data=null,memos={},edit=false,tab='MILD',open=null,afterPw=null;
  const root=document.getElementById('ck-root');if(!root)return;
@@ -16,10 +16,28 @@
  const setMemos=list=>{memos={};(list||[]).forEach(m=>memos[m.r+m.side]=m.t)};
  function pct(s){let a=0,m=0;data.secs.forEach(sec=>{const w=W[sec.n]||1;m+=sec.items.length*4*w;sec.items.forEach(it=>{if(it[s]>=0)a+=PT[it[s]]*w})});return m?Math.round(a/m*100):0}
  function cats(){const c=document.getElementById('ck-cats');if(!c)return;c.innerHTML=CATS.map((x,i)=>`<button class="ck-cat ${x.id==cat?'on':''}" data-c="${x.id}"><i>${String(i+1).padStart(2,'0')}</i>${x.name}</button>`).join('');c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash='check-'+b.dataset.c})}
- function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];if(id&&CATS.some(x=>x.id==id))cat=id;cats()}
+ function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];const pc=cat;if(id&&CATS.some(x=>x.id==id))cat=id;if(pc!==cat){edit=false;open=null}cats();lbl();if(data)render()}
+ function lbl(){if(st)st.textContent=cat=='sh'?'원수 성향표':'가능충 농도 체크리스트';if(eb)eb.textContent=cat=='sh'?(edit?'수정 끝내기':'글 수정'):(edit?'체크 끝내기':'체크하기')}
  addEventListener('hashchange',fromHash);fromHash();
+ const SH=[['식욕',55,'증량 할 땐 많이 먹음',15,'정말 딱 살기위해 먹는다',['소식','대식가']],['수면욕',46,'평범함',24,'12시에 자고 새벽 5~6시에 일어날듯',['잠없음','잠많음']],['건강',87,'복싱함',40,'앉아서 하루종일 일만해서... 그래도 주 1회 조깅할 듯',['겨우 살아있음','건강 튼튼!']],['성격',77,'성격 안좋음 싸가지 없음',100,'어린애가 오수연 보다가 울듯 너무 어두워서',['착하거나 밝음','나쁘거나 어두움']],['애교',100,'?',100,'단 0.1도 없음',['애교쟁이','애교가뭐지']],['친화력',41,'평범함',4,'존재감부터 없는데 친해질 의지도 없음',['슈퍼 아싸','슈퍼 인싸']],['성욕',70,'?',0,'진짜 으... 할듯',['거의없음','불끈불끈']],
+  ['재력',67,'체육관 운영함',72,'집안부터 땅부자',['한푼도 없다','재벌']],['두뇌',53,'평범함',88,'멍청한 사람 이해못함',['맹충맹충','천재']],['감수성',9,'슬픈거 봐도 안움',1,'눈물샘 말라서 안구건조증 있을듯',['매마름','넘쳐남']],['미술',14,'완전 못함',61,'안목은 있음. 근데 실천은 못함',['엉망진창','예술가급']],['공설외모',68,'?',61,'표정이라곤 부정적인 거 밖에 없어서...',['못생김','아름다움']],['요리',40,'평범함',38,'요리. 라는 행위를 거의 스스로 하지 않음. 근데 레시피는 잘봐서 평타',['망금술사','셰프급']],['도덕성',40,'?',49,'법이 있으니까 지킨다 느낌',['거의없음','법 없이도 사실분']]];
+ const SHG=[['gallery/sang/sang14.jpg','원상혁 성향표 1'],['gallery/sang/sang15.jpg','원상혁 성향표 2'],['gallery/sh/su1.jpg','오수연 성향표 1'],['gallery/sh/su2.jpg','오수연 성향표 2']];
+ function renderSH(){
+  const cm=(i,s,d)=>{const t=memos[(9000+i)+s];return t!=null&&t!==''?t:d};
+  const row=(n,p,s)=>`<div class="sh-r ${s}"><em>${n}</em><div class="sh-b"><i style="width:${p}%"></i></div><b>${p}</b></div>`;
+  const tx=(i,s,d)=>`<p class="sh-t ${s}" data-i="${i}" data-s="${s}" ${edit?'contenteditable="true" spellcheck="false"':''}>${esc(cm(i,s,d))}</p>`;
+  root.innerHTML=`<div class="sh${edit?' ed':''}"><div class="sh-lg"><span class="a"><i style="background-image:url(img/a_face.jpg)"></i>원상혁</span><b>&amp;</b><span class="b"><i style="background-image:url(img/b_face.jpg)"></i>오수연</span></div>
+  ${edit?'<p class="sh-tip">글을 눌러 고치면 칸 밖을 누를 때 저장돼요 · 다 지우면 원래 글로 돌아가요</p>':''}
+  <div class="sh-g">${SH.map(([k,a,ac,b,bc,sc],i)=>`<div class="sh-c"><h5>${k}</h5>${tx(i,'a',ac)}${row('상혁',a,'a')}${row('수연',b,'b')}${tx(i,'b',bc)}<div class="sh-s"><span>${esc(sc[0])}</span><span>${esc(sc[1])}</span></div></div>`).join('')}</div>
+  <div class="sh-gal"><h4><i>ORIGINAL</i>원본 성향표</h4><div class="sh-th">${SHG.map(([s,t],i)=>`<figure data-i="${i}"><img src="${s}" alt="${t}" loading="lazy"><figcaption>${t}</figcaption></figure>`).join('')}</div></div></div>`;
+  root.querySelectorAll('.sh-th figure').forEach(f=>f.onclick=()=>window.openLB&&openLB(SHG.map(([src,t])=>({src,t})),+f.dataset.i));
+  if(edit)root.querySelectorAll('.sh-t').forEach(p=>{const i=+p.dataset.i,s=p.dataset.s,d=SH[i][s=='a'?2:4];
+   p.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();p.blur()}};
+   p.onblur=async()=>{const v=p.textContent.trim(),cur=cm(i,s,d);if(v===cur)return;const t=v===d?'':v;
+    try{const j=await post({type:'chkm',r:9000+i,side:s,t});if(j.ok===false){flash('비밀번호가 달라요');return}memos[(9000+i)+s]=t;if(!v)p.textContent=d;flash('저장됐어요')}catch(e){flash('저장 실패')}}})}
  function render(){
   if(!data){root.innerHTML='<div class="ck-load">불러오는 중…</div>';return}
+  if(cat=='sh'){renderSH();return}
   const sec=data.secs.find(s=>s.n==tab);
   const sp=(x,s)=>{let a=0;x.items.forEach(i=>{if(i[s]>=0)a+=PT[i[s]]});return x.items.length?Math.round(a/(x.items.length*4)*100):0};
   const TA=pct('a'),TB=pct('b'),TC=Math.round((TA+TB)/2);
@@ -67,7 +85,7 @@
  function hideTip(){root.querySelectorAll('.ck-bub.tip').forEach(e=>e.remove())}
  function flash(m){st.textContent=m;setTimeout(()=>{if(st.textContent==m)st.textContent=''},2500)}
  document.addEventListener('click',e=>{if(open&&!e.target.closest('.ck-bub,.ck-pen')&&root.contains(document.querySelector('.ck-bub'))){open=null;render()}});
- eb.onclick=()=>{if(edit){edit=false;open=null;eb.textContent='체크하기';render();return}askPw(()=>{edit=true;eb.textContent='체크 끝내기';render()})};
+ eb.onclick=()=>{if(edit){edit=false;open=null;lbl();render();return}askPw(()=>{edit=true;lbl();render()})};
  document.getElementById('ck-pwok').onclick=()=>{const v=document.getElementById('ck-pwi').value;if(!v)return;sessionStorage.setItem('wonsu_pw',v);document.getElementById('ck-pw').classList.remove('on');const f=afterPw;afterPw=null;if(f)f()};
  document.getElementById('ck-pwi').onkeydown=e=>{if(e.key=='Enter')document.getElementById('ck-pwok').click()};
  document.getElementById('ck-pwx').onclick=()=>{afterPw=null;document.getElementById('ck-pw').classList.remove('on')};
