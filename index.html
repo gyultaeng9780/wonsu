@@ -382,6 +382,19 @@ body{min-height:900px}
 .gal.sq .gi span{inset:0;padding:10px 10px 11px;background:none;border:2px solid var(--ac);display:flex;align-items:center;justify-content:center;font:14px 'Noto Sans KR',sans-serif;color:#fff;word-break:keep-all}
 .gal.sq .gi:hover:after{opacity:0}
 @media (max-width:1100px){.gal.sq{grid-template-columns:repeat(3,1fr);gap:3px}.gal.sq .gi span{font-size:12px}}
+/* 소품샵 상품 택 */
+.tags{display:flex;flex-wrap:wrap;gap:30px 24px;justify-content:center;padding-top:10px}
+.tags .gtag{position:relative;width:230px;background:#e9e6df;color:#2a2a2a;border-radius:6px 6px 10px 10px;padding:34px 14px 14px;clip-path:polygon(22% 0,78% 0,100% 12%,100% 100%,0 100%,0 12%);box-shadow:0 10px 20px #0008;cursor:zoom-in;transition:transform .2s}
+.tags .gtag:hover{transform:translateY(-4px) rotate(-1deg)}
+.tags .gtag:before{content:"";position:absolute;top:12px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#1f1f1f;box-shadow:inset 0 0 0 2px #b8b4ab}
+.tags .im{position:relative;height:170px;background:#fff;display:flex;align-items:center;justify-content:center}
+.tags .im img{max-height:92%;max-width:92%;display:block}
+.tags .gtag>b{display:block;margin-top:10px;font:700 13.5px 'Noto Sans KR',sans-serif;text-align:center;word-break:keep-all}
+.tags .bc{display:flex;justify-content:space-between;align-items:center;margin-top:8px;border-top:1px dashed #999;padding-top:8px;font:10px var(--mono);color:#777}
+.tags .bc i{display:block;width:70px;height:16px;background:repeating-linear-gradient(90deg,#2a2a2a 0 1px,transparent 1px 3px,#2a2a2a 3px 5px,transparent 5px 6px)}
+.tags .gstack{top:6px;right:6px}
+.tags .gnone{width:100%;text-align:center;padding:80px 0;color:#777}
+@media (max-width:1100px){.tags{gap:18px 12px}.tags .gtag{width:calc(50% - 6px);padding:28px 10px 10px}.tags .im{height:130px}.tags .bc i{width:44px}}
 /* 글자 정중앙 보정 */.rc-tabs button{padding-bottom:2px}.rc-tabs button.on{padding-bottom:1.75px}.qtop button{padding-bottom:.75px}.ge-open{padding-bottom:1.2px}.sim .tabs button{padding-bottom:1.65px}.rcpt .rc-tg{padding-bottom:1.25px}.gstack{padding-top:1px}
 </style>
 </head>
@@ -488,7 +501,7 @@ body{min-height:900px}
 </div></section>
 <section class="page" id="p-shop"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · GOODS</div><h2 class="serif">소품샵</h2></div><div class="ged"><p>커미션 굿즈</p><button class="ge-open" data-tab="shop">이미지 편집</button></div></div>
- <div class="sec"><div class="grid" data-shop></div></div>
+ <div class="sec"><div class="tags" data-shop></div></div>
 </div></section>
 <!-- DIY키트 -->
 <section class="page" id="p-diy"><div class="box">
@@ -622,6 +635,6 @@ const GAL={"diy": [], "frame": [{"src": "gallery/pair/pair05.jpg", "w": 1600, "h
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261205d" defer></script><script src="sim.js?v=20261122g" defer></script>
+<script src="gal-edit.js?v=20261205e" defer></script><script src="sim.js?v=20261122g" defer></script>
 </body>
 </html>

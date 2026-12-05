@@ -16,8 +16,9 @@
    el.innerHTML=T.length?T.map((m,i)=>{const x=m[0];return `<div class="gi${m.length>1?' grp':''}" data-i="${i}" data-n="No.${String(i+1).padStart(2,'0')}"><img src="${x.src}" alt="${esc(x.t)}" loading="lazy" width="${x.w}" height="${x.h}">${badge(m)}<span>${esc(x.t)}${m.length>1?` 외 ${m.length-1}장`:''}</span></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));el.querySelectorAll('.gi').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))});
   const sh=document.querySelector('[data-shop]');
-  if(sh){const T=tiles(GAL.shop);sh.innerHTML=T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>커미션${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join('');
-   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.it').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
+  if(sh){const T=tiles(GAL.shop);const nm=t=>esc(String(t||'').replace(/_.*$/,''));
+   sh.innerHTML=T.length?T.map((m,i)=>`<div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><b>${nm(m[0].t)}</b><div class="bc"><span>WS-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.gtag').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const dy=document.querySelector('[data-diy]');
   if(dy){const T=tiles(GAL.diy||[]);dy.innerHTML=T.length?T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>DIY 키트${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));dy.querySelectorAll('.it').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
