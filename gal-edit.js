@@ -68,7 +68,7 @@
    :'<div class="gnone">이 분류에는 이미지가 없어요</div>';
   list.querySelectorAll('.ge-c').forEach(c=>{const i=+c.dataset.i;
    c.querySelector('.ge-n').oninput=e=>arr[i].t=e.target.value;
-   const ia=c.querySelector('.ge-a'),iu=c.querySelector('.ge-u');if(ia)ia.oninput=e=>{arr[i].a=e.target.value.trim();if(!arr[i].a)delete arr[i].a};if(iu)iu.oninput=e=>{arr[i].u=e.target.value.trim();if(!arr[i].u)delete arr[i].u};
+   const ia=c.querySelector('.ge-a'),iu=c.querySelector('.ge-u');const setF=(f,v)=>{v=v.trim();(arr[i].g?arr.filter(y=>y.g===arr[i].g):[arr[i]]).forEach(y=>{if(v)y[f]=v;else delete y[f]});if(arr[i].g)list.querySelectorAll('.ge-c').forEach(o=>{const y=arr[+o.dataset.i];if(y!==arr[i]&&y.g===arr[i].g){const el=o.querySelector(f=='a'?'.ge-a':'.ge-u');if(el)el.value=v}})};if(ia)ia.oninput=e=>setF('a',e.target.value);if(iu)iu.oninput=e=>setF('u',e.target.value);
    c.querySelector('.ge-k').onchange=e=>{const x=arr[i];const mv=x.g?arr.filter(y=>y.g===x.g):[x];W[tab]=arr.filter(y=>!mv.includes(y));W[e.target.value].push(...mv);sel.clear();draw()};
    c.querySelector('.ge-sel').onclick=e=>{e.stopPropagation();sel.has(arr[i])?sel.delete(arr[i]):sel.add(arr[i]);draw()};
    c.querySelector('.ge-del').onclick=()=>{if(confirm(`'${arr[i].t}' 이미지를 지울까요? (드라이브 사진도 휴지통으로 가요)`)){arr.splice(i,1);draw()}};
