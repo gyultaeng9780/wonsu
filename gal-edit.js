@@ -77,7 +77,8 @@
    c.querySelector('.ge-k').onchange=e=>{const x=arr[i];const mv=x.g?arr.filter(y=>y.g===x.g):[x];W[tab]=arr.filter(y=>!mv.includes(y));W[e.target.value].push(...mv);sel.clear();draw()};
    c.querySelector('.ge-sel').onclick=e=>{e.stopPropagation();sel.has(arr[i])?sel.delete(arr[i]):sel.add(arr[i]);draw()};
    c.querySelector('.ge-del').onclick=()=>{if(confirm(`'${arr[i].t}' 이미지를 지울까요? (드라이브 사진도 휴지통으로 가요)`)){arr.splice(i,1);draw()}};
-   c.ondragstart=e=>{drag=i;c.classList.add('dr');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',i)};
+   c.addEventListener('pointerdown',e=>{c.draggable=!e.target.closest('input,select,textarea,button')});c.addEventListener('pointerup',()=>c.draggable=true);c.querySelectorAll('input,select').forEach(el=>el.addEventListener('blur',()=>c.draggable=true));
+   c.ondragstart=e=>{if(e.target.closest&&e.target.closest('input,select')){e.preventDefault();return}drag=i;c.classList.add('dr');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',i)};
    c.ondragend=()=>{drag=null;c.classList.remove('dr');list.querySelectorAll('.ov').forEach(o=>o.classList.remove('ov'))};
    c.ondragover=e=>{if(drag===null)return;e.preventDefault();list.querySelectorAll('.ov').forEach(o=>o!==c&&o.classList.remove('ov'));if(drag!==i)c.classList.add('ov')};
    c.ondrop=e=>{e.preventDefault();if(drag===null||drag===i)return;moveTo(arr,drag,i);drag=null;draw()};
