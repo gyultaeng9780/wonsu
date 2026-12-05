@@ -49,7 +49,7 @@
  // 편집 창
  const ov=document.createElement('div');ov.className='ge';ov.innerHTML=`<div class="ge-w">
   <div class="ge-h"><b>이미지 편집</b><div class="ge-tabs">${CATS.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('')}</div></div>
-  <div class="ge-bar"><p class="ge-tip">드래그로 순서 바꾸기 · 분류를 고르면 그 칸으로 옮겨져요 · 동그라미로 골라 묶을 수 있어요</p><div class="ge-gb"><label class="ge-up">사진 올리기<input type="file" accept="image/*" multiple></label><button class="ge-grp">선택 묶기</button><button class="ge-ungrp">묶음 풀기</button></div></div>
+  <div class="ge-bar"><p class="ge-tip">드래그로 순서 바꾸기 · 묶음 안 순서는 ‹ › 로 · 동그라미로 골라 묶기</p><div class="ge-gb"><label class="ge-up">사진 올리기<input type="file" accept="image/*" multiple></label><button class="ge-grp">선택 묶기</button><button class="ge-ungrp">묶음 풀기</button></div></div>
   <div class="ge-list"></div>
   <div class="ge-f"><span class="ge-st"></span><button class="ge-x ghost">취소</button><button class="ge-s">저장</button></div>
   <div class="ge-pw"><div class="qpwb"><b>비밀번호</b><input type="password" placeholder="편집하려면 비밀번호"><div class="qpwr"><button class="ghost ge-pwx">취소</button><button class="ge-pwok">확인</button></div></div></div></div>`;
@@ -58,11 +58,16 @@
  let W=null,tab='frame',drag=null,sel=new Set();
  const gcol=g=>{let h=0;for(const c of g)h=h*31+c.charCodeAt(0)>>>0;return ['#b3121b','#4a6ab8','#3f8f6b','#b07a1e','#7a4ab0','#2f8d9c','#a8507a','#6b6b6b'][h%8]};
 
+ function moveTo(arr,from,to){const src=arr[from],dst=arr[to];
+  if(src.g&&dst.g===src.g){arr.splice(from,1);arr.splice(to,0,src);return}
+  const blk=src.g?arr.filter(y=>y.g===src.g):[src];const rest=arr.filter(y=>!blk.includes(y));
+  const tb=dst.g?rest.filter(y=>y.g===dst.g):[dst];let k=from<to?rest.indexOf(tb[tb.length-1])+1:rest.indexOf(tb[0]);
+  rest.splice(k,0,...blk);arr.length=0;arr.push(...rest)}
  function draw(){
   ov.querySelectorAll('.ge-tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k==tab);b.innerHTML=`<span>${CATS.find(c=>c[0]==b.dataset.k)[1]}</span><i>${W[b.dataset.k].length}</i>`});
   const arr=W[tab];
   list.innerHTML=arr.length?arr.map((x,i)=>`<div class="ge-c${x.g?' ing':''}${sel.has(x)?' sel':''}" draggable="true" data-i="${i}" style="${x.g?`--gc:${gcol(x.g)}`:''}">
-   <div class="ge-t"><img src="${x.src}" alt="" draggable="false"><span class="ge-no">${i+1}</span><button class="ge-sel${sel.has(x)?' on':''}" title="고르기"></button>${x.g?`<span class="ge-gt" style="background:${gcol(x.g)}">묶음</span>`:''}<button class="ge-del" title="삭제"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+   <div class="ge-t"><img src="${x.src}" alt="" draggable="false"><span class="ge-no">${i+1}</span><button class="ge-sel${sel.has(x)?' on':''}" title="고르기"></button>${x.g?`<span class="ge-gt" style="background:${gcol(x.g)}">묶음 ${arr.filter(y=>y.g===x.g).indexOf(x)+1}</span><span class="ge-mvs"><button class="ge-mv" data-d="-1" title="묶음 안에서 앞으로"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M6.75 1.5L3.25 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="ge-mv" data-d="1" title="묶음 안에서 뒤로"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M3.25 1.5L6.75 5 3.25 8.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></span>`:''}<button class="ge-del" title="삭제"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
    <input class="ge-n" value="${esc(x.t)}" placeholder="이름">${tab=='shop'?`<input class="ge-a" value="${esc(x.a||'')}" placeholder="작가 아이디 (@없이도 OK)"><input class="ge-u" value="${esc(x.u||'')}" placeholder="링크 주소">`:''}
    <select class="ge-k">${CATS.map(([k,l])=>`<option value="${k}"${k==tab?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')
    :'<div class="gnone">이 분류에는 이미지가 없어요</div>';
@@ -75,7 +80,8 @@
    c.ondragstart=e=>{drag=i;c.classList.add('dr');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',i)};
    c.ondragend=()=>{drag=null;c.classList.remove('dr');list.querySelectorAll('.ov').forEach(o=>o.classList.remove('ov'))};
    c.ondragover=e=>{if(drag===null)return;e.preventDefault();list.querySelectorAll('.ov').forEach(o=>o!==c&&o.classList.remove('ov'));if(drag!==i)c.classList.add('ov')};
-   c.ondrop=e=>{e.preventDefault();if(drag===null||drag===i)return;const [x]=arr.splice(drag,1);arr.splice(i,0,x);drag=null;draw()}});
+   c.ondrop=e=>{e.preventDefault();if(drag===null||drag===i)return;moveTo(arr,drag,i);drag=null;draw()};
+   c.querySelectorAll('.ge-mv').forEach(b=>b.onclick=e=>{e.stopPropagation();const d=+b.dataset.d,x=arr[i];let j=i+d;while(j>=0&&j<arr.length&&arr[j].g!==x.g)j+=d;if(j<0||j>=arr.length)return;arr[i]=arr[j];arr[j]=x;draw()})});
  }
  ov.querySelectorAll('.ge-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.k;sel.clear();draw()});
  async function shrink(file){const url=URL.createObjectURL(file);const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
