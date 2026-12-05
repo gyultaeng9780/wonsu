@@ -48,7 +48,7 @@
   root.innerHTML=`<div class="tc${edit?' ed':''}"><div class="tc-tabs"><button class="${S=='a'?'on a':''}" data-w="a">원상혁</button><button class="${S=='b'?'on b':''}" data-w="b">오수연</button></div>
   ${edit?'<p class="sh-tip">칸 안 글을 눌러 고치면 칸 밖을 누를 때 저장돼요 · 부위 이름은 고정이에요</p>':''}
   <div class="tc-v ${S}"><img src="gallery/tc/${S}.jpg" alt="${NM[S]} 부위별 터치 반응">
-   <div class="tc-b L lg" style="top:${273/1110*100}%"><b>부위→</b><p class="tc-1">별로 안친한 사람</p><p class="tc-2">친한 친구 한테</p></div>
+   <div class="tc-b L lg" style="top:${273/1110*100}%"><b>부위→</b>${ed(9196,S,'별로 안친한 사람','tc-1')}${ed(9197,S,'친한 친구 한테','tc-2')}</div>
    ${TCP.map(box).join('')}
    <div class="tc-sum">${ed(9199,S,TCS[S],'tc-st')}</div></div>
   <div class="ck-cr"><a href="https://x.com/Parkmob_PBL/status/1832441062948008087" target="_blank" rel="noopener">원본 양식 ↗</a><span>양식 @PARKMOB_PBLLAYOUT</span></div></div>`;
