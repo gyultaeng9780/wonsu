@@ -4,7 +4,7 @@
  const ORIG='https://docs.google.com/spreadsheets/d/1Ci3visIft-cLCXHiMeNcIPE5xJLnS-s54sSX3_SgY4I/edit';
  const L=['완전 가능','가능','하면 해','불가능','완전 불가능'],PT=[4,3,2,.5,0],W={MILD:1,MEDIUM:2,SPICY:4};
  const NM={a:'원상혁',b:'오수연'};
- const CATS=[{id:'gn',name:'가능충 농도'},{id:'sh',name:'성향표'}]; // 체크리스트를 더 만들면 여기에 추가
+ const CATS=[{id:'gn',name:'가능충 농도'},{id:'sh',name:'성향표'},{id:'tc',name:'터치 반응'}]; // 체크리스트를 더 만들면 여기에 추가
  let cat='gn';
  let data=null,memos={},edit=false,tab='MILD',open=null,afterPw=null;
  const root=document.getElementById('ck-root');if(!root)return;
@@ -17,7 +17,7 @@
  function pct(s){let a=0,m=0;data.secs.forEach(sec=>{const w=W[sec.n]||1;m+=sec.items.length*4*w;sec.items.forEach(it=>{if(it[s]>=0)a+=PT[it[s]]*w})});return m?Math.round(a/m*100):0}
  function cats(){const c=document.getElementById('ck-cats');if(!c)return;c.innerHTML=CATS.map((x,i)=>`<button class="ck-cat ${x.id==cat?'on':''}" data-c="${x.id}"><i>${String(i+1).padStart(2,'0')}</i>${x.name}</button>`).join('');c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash='check-'+b.dataset.c})}
  function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];const pc=cat;if(id&&CATS.some(x=>x.id==id))cat=id;if(pc!==cat){edit=false;open=null}cats();lbl();if(data)render()}
- function lbl(){if(st)st.textContent=cat=='sh'?'원수 성향표':'가능충 농도 체크리스트';if(eb)eb.textContent=cat=='sh'?(edit?'수정 끝내기':'글 수정'):(edit?'체크 끝내기':'체크하기')}
+ function lbl(){if(st)st.textContent=cat=='sh'?'원수 성향표':cat=='tc'?'부위별 터치 반응':'가능충 농도 체크리스트';if(eb)eb.textContent=(cat=='sh'||cat=='tc')?(edit?'수정 끝내기':'글 수정'):(edit?'체크 끝내기':'체크하기')}
  addEventListener('hashchange',fromHash);fromHash();
  const SH=[['식욕',55,'증량 할 땐 많이 먹음',15,'정말 딱 살기위해 먹는다',['소식','대식가']],['수면욕',46,'평범함',24,'12시에 자고 새벽 5~6시에 일어날듯',['잠없음','잠많음']],['건강',87,'복싱함',40,'앉아서 하루종일 일만해서... 그래도 주 1회 조깅할 듯',['겨우 살아있음','건강 튼튼!']],['성격',77,'성격 안좋음 싸가지 없음',100,'어린애가 오수연 보다가 울듯 너무 어두워서',['착하거나 밝음','나쁘거나 어두움']],['애교',100,'?',100,'단 0.1도 없음',['애교쟁이','애교가뭐지']],['친화력',41,'평범함',4,'존재감부터 없는데 친해질 의지도 없음',['슈퍼 아싸','슈퍼 인싸']],['성욕',70,'?',0,'진짜 으... 할듯',['거의없음','불끈불끈']],
   ['재력',67,'체육관 운영함',72,'집안부터 땅부자',['한푼도 없다','재벌']],['두뇌',53,'평범함',88,'멍청한 사람 이해못함',['맹충맹충','천재']],['감수성',9,'슬픈거 봐도 안움',1,'눈물샘 말라서 안구건조증 있을듯',['매마름','넘쳐남']],['미술',14,'완전 못함',61,'안목은 있음. 근데 실천은 못함',['엉망진창','예술가급']],['공설외모',68,'?',61,'표정이라곤 부정적인 거 밖에 없어서...',['못생김','아름다움']],['요리',40,'평범함',38,'요리. 라는 행위를 거의 스스로 하지 않음. 근데 레시피는 잘봐서 평타',['망금술사','셰프급']],['도덕성',40,'?',49,'법이 있으니까 지킨다 느낌',['거의없음','법 없이도 사실분']]];
@@ -35,9 +35,31 @@
    p.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();p.blur()}};
    p.onblur=async()=>{const v=p.textContent.trim(),cur=cm(i,s,d);if(v===cur)return;const t=v===d?'':v;
     try{const j=await post({type:'chkm',r:9000+i,side:s,t});if(j.ok===false){flash('비밀번호가 달라요');return}memos[(9000+i)+s]=t;if(!v)p.textContent=d;flash('저장됐어요')}catch(e){flash('저장 실패')}}})}
+ const TCP=[['귀','L',464],['손','L',692],['발','L',805],['머리','R',254],['뺨','R',464],['가슴','R',578],['배','R',692],['다리','R',805]];
+ const TCD={a:[['뭐하세요...?(진짜 야림)','야 야 뭐하냐...?'],['(말 없이 툭 쳐냄)','꺼져 새꺄'],['...?(뭐하는 새끼야...)','뭐하냐 이자식아'],['아...좀...ㅅㅂ.....(손쳐냄)','야 치워라 뭐하냐....'],['하...(손쳐냄)','헛짓거리 하지마라'],['또라이 새끼인가 이거(널 팸)','어우 씨벌 미친새끼 궁하냐?'],['(발로 참)','아 이새끼 쳐 돌은게 분명하네'],['( 발로 참)','뭐하냐']],b:[]};
+ const TCS={a:'어지간 하면 분위기 없는 터치는 다 쳐냄 싸가지가 없음 걍\n기분 좋으면 좀 봐줌',b:''};
+ let tcw='a';
+ function renderTC(){
+  const g=(r,s,d)=>{const t=memos[r+s];return t!=null&&t!==''?t:d};
+  const ed=(r,s,d,cls)=>`<p class="${cls}" data-r="${r}" data-s="${s}" data-d="${esc(d)}" ${edit?'contenteditable="true" spellcheck="false"':''}>${esc(g(r,s,d))}</p>`;
+  const S=tcw,D=TCD[S];
+  const box=(p,i)=>{const [n,side,y]=p,d=D[i]||['',''];return `<div class="tc-b ${side}" style="top:${y/1110*100}%"><b>${side=='L'?n+'→':'←'+n}</b>${ed(9100+i*2,S,d[0],'tc-1')}${ed(9101+i*2,S,d[1],'tc-2')}</div>`};
+  root.innerHTML=`<div class="tc${edit?' ed':''}"><div class="tc-tabs"><button class="${S=='a'?'on a':''}" data-w="a">원상혁</button><button class="${S=='b'?'on b':''}" data-w="b">오수연</button></div>
+  ${edit?'<p class="sh-tip">칸 안 글을 눌러 고치면 칸 밖을 누를 때 저장돼요 · 부위 이름은 고정이에요</p>':''}
+  <div class="tc-v ${S}"><img src="gallery/tc/${S}.jpg" alt="${NM[S]} 부위별 터치 반응">
+   <div class="tc-b L lg" style="top:${273/1110*100}%"><b>부위→</b><p class="tc-1">별로 안친한 사람</p><p class="tc-2">친한 친구 한테</p></div>
+   ${TCP.map(box).join('')}
+   <div class="tc-sum">${ed(9199,S,TCS[S],'tc-st')}</div></div>
+  <div class="ck-cr"><a href="https://x.com/Parkmob_PBL/status/1832441062948008087" target="_blank" rel="noopener">원본 양식 ↗</a><span>양식 @PARKMOB_PBLLAYOUT</span></div></div>`;
+  root.querySelectorAll('.tc-tabs [data-w]').forEach(b=>b.onclick=()=>{tcw=b.dataset.w;render()});
+  if(edit)root.querySelectorAll('[contenteditable]').forEach(p=>{const r=+p.dataset.r,s=p.dataset.s,d=p.dataset.d;
+   p.onkeydown=e=>{if(e.key=='Enter'&&!(r==9199&&e.shiftKey)){e.preventDefault();p.blur()}};
+   p.onblur=async()=>{const v=p.innerText.replace(/\n+$/,'').trim(),cur=g(r,s,d);if(v===cur)return;const t=v===d?'':v;
+    try{const j=await post({type:'chkm',r,side:s,t});if(j.ok===false){flash('비밀번호가 달라요');return}memos[r+s]=t;if(!v)p.textContent=d;flash('저장됐어요')}catch(e){flash('저장 실패')}}})}
  function render(){
   if(!data){root.innerHTML='<div class="ck-load">불러오는 중…</div>';return}
   if(cat=='sh'){renderSH();return}
+  if(cat=='tc'){renderTC();return}
   const sec=data.secs.find(s=>s.n==tab);
   const sp=(x,s)=>{let a=0;x.items.forEach(i=>{if(i[s]>=0)a+=PT[i[s]]});return x.items.length?Math.round(a/(x.items.length*4)*100):0};
   const TA=pct('a'),TB=pct('b'),TC=Math.round((TA+TB)/2);

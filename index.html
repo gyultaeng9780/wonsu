@@ -382,6 +382,18 @@ body{min-height:900px}
 .gal.sq .gi span{inset:0;padding:10px 10px 11px;background:none;border:2px solid var(--ac);display:flex;align-items:center;justify-content:center;font:14px 'Noto Sans KR',sans-serif;color:#fff;word-break:keep-all}
 .gal.sq .gi:hover:after{opacity:0}
 @media (max-width:1100px){.gal.sq{grid-template-columns:repeat(3,1fr);gap:3px}.gal.sq .gi span{font-size:12px}}
+/* 부위별 터치 반응 */
+.tc{max-width:720px;margin:0 auto}
+.tc-tabs{display:flex;justify-content:center;gap:8px;margin:0 0 24px}.tc-tabs button{height:32px;padding:0 16px 1.3px;border:1px solid #3c3c40;border-radius:16px;background:none;color:#aaa;font:13px 'Noto Sans KR',sans-serif;cursor:pointer}.tc-tabs button.on.a{background:#b3121b;border-color:#b3121b;color:#fff}.tc-tabs button.on.b{background:#6f6ab4;border-color:#6f6ab4;color:#fff}
+.tc-v{position:relative;container-type:inline-size;border-radius:8px;overflow:hidden}.tc-v img{display:block;width:100%}
+.tc-b{position:absolute;width:25.5%;height:9%;box-sizing:border-box;padding:1.1cqw 2.2cqw;display:flex;flex-direction:column;gap:.2cqw}
+.tc-b.L{left:.7%;text-align:right}.tc-b.R{left:73.9%;text-align:left}
+.tc-b b{font:700 2.1cqw/1.35 'Noto Sans KR',sans-serif;color:#fff}
+.tc-b p{margin:0;font:500 1.75cqw/1.4 'Noto Sans KR',sans-serif;word-break:keep-all;outline:0}
+.tc-1{color:#bdbdbd}.tc-v.a .tc-2{color:#e3141d}.tc-v.b .tc-2{color:#a9a4f2}
+.tc-sum{position:absolute;left:25.3%;right:8%;top:91.3%}.tc-st{margin:0;font:700 2.1cqw/1.55 'Noto Sans KR',sans-serif;color:#3a3a3a;white-space:pre-line;word-break:keep-all;outline:0;min-height:3cqw}
+.tc.ed .tc-v [contenteditable]{box-shadow:0 0 0 1px #ffffff55;border-radius:2px;min-height:2.2cqw;cursor:text}.tc.ed .tc-v [contenteditable]:focus{box-shadow:0 0 0 1.5px #fff;background:#ffffff14}.tc.ed .tc-st[contenteditable]{box-shadow:0 0 0 1px #3a3a3a55}.tc.ed .tc-st[contenteditable]:focus{box-shadow:0 0 0 1.5px #3a3a3a;background:#00000008}
+.tc .ck-cr{margin-top:16px}
 /* 성향표 비교 */
 .sh{max-width:860px;margin:0 auto}
 .sh-lg{display:flex;justify-content:center;align-items:center;gap:16px;margin:0 0 28px}.sh-lg span{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px 1.3px 4px;border-radius:18px;font:700 13px 'Noto Sans KR',sans-serif;color:#fff}.sh-lg .a{background:#b3121b}.sh-lg .b{background:#6f6ab4}.sh-lg i{width:28px;height:28px;border-radius:50%;background:center 18%/cover;box-shadow:0 0 0 2px #fff}.sh-lg b{font:800 18px 'Noto Serif KR',serif;color:#888}
@@ -489,6 +501,7 @@ body{min-height:900px}
  <a href="#check" data-p="check">체크리스트</a>
  <a href="#check-gn" class="sub" data-p="check-gn"><span class="tree">└ </span>가능충 농도</a>
  <a href="#check-sh" class="sub" data-p="check-sh"><span class="tree">└ </span>성향표</a>
+ <a href="#check-tc" class="sub" data-p="check-tc"><span class="tree">└ </span>터치 반응</a>
  <a href="#fortune" data-p="fortune">궁합</a>
  <a href="#home" data-p="home">주거지역</a>
  <a href="#home-a" class="sub" data-p="home-a"><span class="tree">└ </span>상혁이네</a>
@@ -597,12 +610,12 @@ body{min-height:900px}
 <script src="street.js?v=20261122a"></script>
 <script src="marker.js?v=20261122e"></script>
 <script src="qna.js?v=20261205a" defer></script>
-<script src="check.js?v=20261205e" defer></script>
+<script src="check.js?v=20261205f" defer></script>
 <script>
 // ── 페이지 전환
 function route(){
  const h=(location.hash||'#main').slice(1);
- const map={'check-gn':1,'check-sh':1};const p=h.startsWith('check')?'check':h;
+ const map={'check-gn':1,'check-sh':1,'check-tc':1};const p=h.startsWith('check')?'check':h;
  const el=document.getElementById('p-'+p)?p:'main';
  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+el));
  document.querySelectorAll('.side a[data-p]').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(!a.classList.contains('sub')&&a.dataset.p===el&&!map[h])));
