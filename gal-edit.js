@@ -13,7 +13,7 @@
  const badge=m=>m.length>1?`<b class="gstack">${m.length}</b>`:'';
  function render(){
   document.querySelectorAll('.gal[data-g]').forEach(el=>{const T=tiles(GAL[el.dataset.g]||[]);
-   el.innerHTML=T.length?T.map((m,i)=>{const x=m[0];return `<div class="gi${m.length>1?' grp':''}" data-i="${i}"><img src="${x.src}" alt="${esc(x.t)}" loading="lazy" width="${x.w}" height="${x.h}">${badge(m)}<span>${esc(x.t)}${m.length>1?` 외 ${m.length-1}장`:''}</span></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   el.innerHTML=T.length?T.map((m,i)=>{const x=m[0];return `<div class="gi${m.length>1?' grp':''}" data-i="${i}" data-n="No.${String(i+1).padStart(2,'0')}"><img src="${x.src}" alt="${esc(x.t)}" loading="lazy" width="${x.w}" height="${x.h}">${badge(m)}<span>${esc(x.t)}${m.length>1?` 외 ${m.length-1}장`:''}</span></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));el.querySelectorAll('.gi').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))});
   const sh=document.querySelector('[data-shop]');
   if(sh){const T=tiles(GAL.shop);sh.innerHTML=T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>커미션${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join('');

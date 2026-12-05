@@ -373,6 +373,15 @@ body{min-height:900px}
 .ck-ls>div{display:grid;grid-template-columns:1fr 70px 70px;gap:8px;padding:8px 0;border-bottom:1px dotted #b8b4ab;align-items:baseline}.ck-ls>div.h{color:#888;font-size:10.5px;border-bottom:1px solid #aaa}.ck-ls span{text-align:right}.ck-ls>div.h span:first-child{text-align:left}.ck-ls b{font-weight:700}.ck-ls small{color:#888;font-weight:400}.ck-ls .w{color:#b3121b}.ck-ls .o{color:#4a4866}.ck-ls .t{border-top:1px solid #2a2a2a;border-bottom:3px double #2a2a2a;font-weight:700;font-size:13px}
 @media (max-width:1100px){.ck-tot{grid-template-columns:1fr;gap:18px}.ck-big b{font-size:64px}.ck-stp{right:2%;bottom:-14px;font-size:14px}}
 [data-diy] .gnone,[data-shop] .gnone{grid-column:1/-1;text-align:center;padding:80px 0;color:#777}
+/* 상혁이네·수연이네 정사각 번호 그리드 */
+.gal.sq{columns:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.gal.sq .gi{margin:0;border:0;border-radius:0;aspect-ratio:1;background:#1a1a1c}
+.gal.sq .gi img{width:100%;height:100%!important;object-fit:cover;border-radius:0}
+.gal.sq .gi:hover img{transform:none;filter:brightness(.4)}
+.gal.sq .gi:after{content:attr(data-n);position:absolute;left:8px;bottom:6px;font:700 11px var(--mono);color:#fff;text-shadow:0 1px 4px #000;pointer-events:none}
+.gal.sq .gi span{inset:0;padding:10px 10px 11px;background:none;border:2px solid var(--ac);display:flex;align-items:center;justify-content:center;font:14px 'Noto Sans KR',sans-serif;color:#fff;word-break:keep-all}
+.gal.sq .gi:hover:after{opacity:0}
+@media (max-width:1100px){.gal.sq{grid-template-columns:repeat(3,1fr);gap:3px}.gal.sq .gi span{font-size:12px}}
 /* 글자 정중앙 보정 */.rc-tabs button{padding-bottom:2px}.rc-tabs button.on{padding-bottom:1.75px}.qtop button{padding-bottom:.75px}.ge-open{padding-bottom:1.2px}.sim .tabs button{padding-bottom:1.65px}.rcpt .rc-tg{padding-bottom:1.25px}.gstack{padding-top:1px}
 </style>
 </head>
@@ -467,11 +476,11 @@ body{min-height:900px}
 
 <section class="page" id="p-home-a"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · 상혁이네</div><h2 class="serif">상혁이네</h2></div><div class="ged"><p>원상혁의 집</p><button class="ge-open" data-tab="sang">이미지 편집</button></div></div>
- <div class="sec"><div class="gal" data-g="sang"></div></div></div>
+ <div class="sec"><div class="gal sq" data-g="sang" style="--ac:#b3121b"></div></div></div>
 </div></section>
 <section class="page" id="p-home-b"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · 수연이네</div><h2 class="serif">수연이네</h2></div><div class="ged"><p>오수연의 집</p><button class="ge-open" data-tab="su">이미지 편집</button></div></div>
- <div class="sec"><div class="gal" data-g="su"></div></div></div>
+ <div class="sec"><div class="gal sq" data-g="su" style="--ac:#6f6ab4"></div></div></div>
 </div></section>
 <section class="page" id="p-park"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · 공원</div><h2 class="serif">공원</h2></div><div class="ged"><p>둘이 마주친 곳</p><button class="ge-open" data-tab="pair">이미지 편집</button></div></div>
@@ -613,6 +622,6 @@ const GAL={"diy": [], "frame": [{"src": "gallery/pair/pair05.jpg", "w": 1600, "h
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261205b" defer></script><script src="sim.js?v=20261122g" defer></script>
+<script src="gal-edit.js?v=20261205c" defer></script><script src="sim.js?v=20261122g" defer></script>
 </body>
 </html>
