@@ -11,8 +11,10 @@
    if(v===null){if((x<8&&y<8)||(x>=n-8&&y<8)||(x<8&&y>=n-8))v=false;else if(y==6)v=x%2==0;else if(x==6)v=y%2==0;else v=rnd()<.5}
    if(v)r+=`M${x} ${y}h1v1h-1z`}
   return `<svg viewBox="0 0 ${n} ${n}" aria-hidden="true"><path d="${r}" fill="#2a2a2a"/></svg>`};
- const BURST=(()=>{let p='';for(let i=0;i<=32;i++){const a=i/32*Math.PI*2-Math.PI/2,r=i%2?40:50;p+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return p+'Z'})();
- const STK=a=>a?`<span class="stk"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BURST}"/></svg><b>${esc(a)}</b></span>`:'';
+ const BURST=(()=>{let p='';for(let i=0;i<=32;i++){const a=i/32*Math.PI*2-Math.PI/2,r=i%2?38:44;p+=(i?'L':'M')+(50+r*Math.cos(a)).toFixed(1)+' '+(50+r*Math.sin(a)).toFixed(1)}return p+'Z'})();
+ const STK=a=>{if(!a)return'';const k=a.indexOf('@'),nm=k>0?a.slice(0,k).trim():a,id=k>0?a.slice(k).trim():'';return `<span class="stk"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${BURST}"/></svg><b><span>${esc(nm)}</span>${id?`<i>${esc(id)}</i>`:''}</b></span>`};
+ const _cv=document.createElement('canvas').getContext('2d');
+ const FITID=el=>el.querySelectorAll('.stk b i').forEach(it=>{it.style.cssText='';const mw=(matchMedia('(max-width:1100px)').matches?58:70)*.76,t=it.textContent;let f=7.5;const w=x=>{_cv.font=`600 ${x}px "JetBrains Mono",monospace`;return _cv.measureText(t).width};while(w(f)>mw&&f>6.2)f*=.95;if(f!==7.5)it.style.fontSize=f.toFixed(2)+'px';if(w(f)>mw){it.style.whiteSpace='normal';it.style.wordBreak='break-all';it.style.maxWidth=mw+'px'}});
  const LURL=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return esc(u)};
  const LS='wonsu_gal';
  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -29,11 +31,11 @@
   const sh=document.querySelector('[data-shop]');
   if(sh){const T=tiles(GAL.shop);const nm=t=>esc(String(t||'').replace(/_.*$/,''));
    sh.innerHTML=T.length?T.map((m,i)=>{const a=String(m[0].a||'').trim(),u=LURL(m[0].u);return `<div class="bp${m.length>1?' grp':''}" data-i="${i}"><div class="bph"><span>WS-${String(i+1).padStart(2,'0')}</span><em>ARCHENEMY GOODS</em></div><div class="bpb"><img src="${TH(m[0].src,600)}" alt="${esc(m[0].t)}" loading="lazy" decoding="async">${badge(m)}${STK(a)}</div><div class="bpn"><b>${nm(m[0].t)}</b><small>${m.length>1?m.length+'EA':'1EA'}</small></div><div class="bpf"><i></i>${u?`<a class="qrl" href="${u}" target="_blank" rel="noopener" title="원본 보기">${QR(u)}</a>`:'<span>COMMISSION · 怨讐</span>'}</div></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
-   sh.querySelectorAll('.qrl').forEach(a=>a.onclick=e=>e.stopPropagation());
+   sh.querySelectorAll('.qrl').forEach(a=>a.onclick=e=>e.stopPropagation());FITID(sh);if(document.fonts)document.fonts.ready.then(()=>FITID(sh));
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.bp').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const tk=document.querySelector('[data-token]');
   if(tk){const T=tiles(GAL.token||[]);tk.innerHTML=T.length?T.map((m,i)=>`<div class="zb${m.length>1?' grp':''}" data-i="${i}"><div class="hc${LURL(m[0].u)?' hasq':''}"><b>TOKEN ${String(i+1).padStart(2,'0')}</b><span>${esc(String(m[0].t||'').replace(/_.*$/,''))}</span>${LURL(m[0].u)?`<a class="qrl" href="${LURL(m[0].u)}" target="_blank" rel="noopener" title="원본 보기">${QR(LURL(m[0].u))}</a>`:''}</div><div class="zp"></div><div class="pk"><img src="${TH(m[0].src,600)}" alt="${esc(m[0].t)}" loading="lazy" decoding="async">${badge(m)}${STK(String(m[0].a||'').trim())}</div></div>`).join(''):'<div class="gnone">아직 토큰이 없어요</div>';
-   tk.querySelectorAll('.qrl').forEach(a=>a.onclick=e=>e.stopPropagation());
+   tk.querySelectorAll('.qrl').forEach(a=>a.onclick=e=>e.stopPropagation());FITID(tk);if(document.fonts)document.fonts.ready.then(()=>FITID(tk));
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));tk.querySelectorAll('.zb').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const dy=document.querySelector('[data-diy]');
   if(dy){const T=tiles(GAL.diy||[]);const nm=t=>esc(String(t||'').replace(/_.*$/,''));dy.innerHTML=T.length?T.map((m,i)=>`<div class="tw"><div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${TH(m[0].src,600)}" alt="${esc(m[0].t)}" loading="lazy" decoding="async">${badge(m)}<span class="ds">DIY</span></div><b>${nm(m[0].t)}</b><div class="bc"><span>KIT-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';

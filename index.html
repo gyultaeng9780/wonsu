@@ -452,9 +452,9 @@ body{min-height:900px}
 /* 작가 스티커 + QR 링크 */
 .stk{position:absolute;left:5px;bottom:5px;z-index:3;width:70px;height:70px;display:flex;align-items:center;justify-content:center;transform:rotate(-10deg);text-align:center;pointer-events:none}
 .stk svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px #0005)}
-.stk b{position:relative;font:700 9.5px/1.3 'Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding:1.1px 12px 0}
-.bls .stk svg{fill:#f3b7bb}.bls .stk b{color:#6e1b22}
-.zbs .stk svg{fill:#cbc7f0}.zbs .stk b{color:#34306a}
+.stk b{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 9.5px/1.3 'Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding:1.1px 8px 0}.stk b i{display:block;font:600 7.5px/1.2 var(--mono);font-style:normal;white-space:nowrap;letter-spacing:-.2px;opacity:.85}.stk svg path{stroke-width:11px;stroke-linejoin:round}
+.bls .stk svg{fill:#f3b7bb;stroke:#f3b7bb}.bls .stk b{color:#6e1b22}
+.zbs .stk svg{fill:#cbc7f0;stroke:#cbc7f0}.zbs .stk b{color:#34306a}
 .qrl{display:flex;flex:none;width:32px;height:32px;box-sizing:border-box;padding:3px;background:#fff;border:1.5px solid #3a3a3d;border-radius:3px;transition:transform .15s}
 .qrl:hover{transform:scale(1.08)}
 .qrl svg{display:block;width:100%;height:100%}
@@ -725,6 +725,6 @@ const GAL={"diy": [], "token": [], "frame": [{"src": "gallery/pair/pair05.jpg", 
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261205p" defer></script><script src="sim.js?v=20261122g" defer></script>
+<script src="gal-edit.js?v=20261205q" defer></script><script src="sim.js?v=20261122g" defer></script>
 </body>
 </html>
