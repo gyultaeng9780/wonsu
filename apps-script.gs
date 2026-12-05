@@ -20,18 +20,24 @@ function doGet(e) {
 function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.pw !== PropertiesService.getScriptProperties().getProperty('PW')) return out({ ok: false });
-  if (d.type === 'gal') { galSh().getRange('A1').setValue(JSON.stringify(d.gal)); return out({ ok: true }); }
+  if (d.type === 'gal') { const lk = LockService.getScriptLock(); lk.waitLock(10000); try { const c = galSh().getRange('A1'); const old = c.getValue(); const g = Object.assign(old ? JSON.parse(old) : {}, d.gal); c.setValue(JSON.stringify(g)); return out({ ok: true, gal: g }); } finally { lk.releaseLock(); } }
   if (d.type === 'chk') { chkWrite(d); return out(Object.assign({ ok: true }, chkRead())); }
   if (d.type === 'chkt') { const k = CHK_TXT[d.k]; if (k) chkSh().getRange(k).setValue(d.t || ''); return out({ ok: true }); }
   if (d.type === 'chkm') { const c = cmSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((m, k) => k > 0 && Number(m[0]) === Number(d.r) && String(m[1]) === String(d.side)); if (j > 0) { if (d.t) c.getRange(j + 1, 1, 1, 4).setValues([[Number(d.r), d.side, d.t, new Date()]]); else c.deleteRow(j + 1); } else if (d.t) c.appendRow([Number(d.r), d.side, d.t, new Date()]); return out({ ok: true }); }
   if (d.type === 'cmt') { const id = 'c' + Date.now(); cmtSh().appendRow([id, d.q, d.k, d.w, d.t, new Date()]); return out({ ok: true, id }); }
   if (d.type === 'cmtdel') { const c = cmtSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id)); if (j > 0) c.deleteRow(j + 1); return out({ ok: true }); }
+  const lk = LockService.getScriptLock(); lk.waitLock(10000);
+  try {
   const sh = getSh();
   const v = sh.getDataRange().getValues();
   const i = v.findIndex((r, k) => k > 0 && String(r[0]) === String(d.id));
-  const row = [d.id, d.g || '', d.q || '', d.sang || '', d.su || '', new Date()];
+  // 보낸 칸만 바꿔서, 상대가 동시에 쓴 답을 덮어쓰지 않게
+  const cur = i < 0 ? [d.id, '', '', '', '', ''] : v[i];
+  const pick = (k, j) => (d[k] !== undefined ? d[k] : cur[j]);
+  const row = [d.id, pick('g', 1), pick('q', 2), pick('sang', 3), pick('su', 4), new Date()];
   if (i < 0) sh.appendRow(row); else sh.getRange(i + 1, 1, 1, 6).setValues([row]);
-  return out({ ok: true });
+  return out({ ok: true, row: { sang: row[3], su: row[4] } });
+  } finally { lk.releaseLock(); }
 }
 function getSh() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();

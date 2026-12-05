@@ -42,12 +42,16 @@ const QNA_DEFAULT=[
    btn.onclick=go;inp.onkeydown=e=>{if(e.key=='Enter'&&!e.isComposing)go()}});
   root.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm('이 댓글을 지울까요?'))return;const id=b.dataset.del;try{const j=await post({type:'cmtdel',id});if(j.ok){cmts=cmts.filter(c=>c.id!=id);render()}}catch(e){}});
   root.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>save(b.dataset.save,b));
-  const ab=document.getElementById('qaddb');if(ab)ab.onclick=()=>{sync();const v=document.getElementById('qnew').value.trim();if(!v)return;const r={id:'q'+Date.now(),g:'추가',q:v,sang:'',su:''};rows.push(r);tab='추가';render();save(r.id)}};
+  const ab=document.getElementById('qaddb');if(ab)ab.onclick=()=>{sync();const v=document.getElementById('qnew').value.trim();if(!v)return;const r={id:'q'+Date.now(),g:'추가',q:v,sang:'',su:'',_o:{sang:'',su:'',saved:false}};rows.push(r);tab='추가';render();save(r.id)}};
  async function load(){if(!QNA_URL){st.textContent='구글 시트 연결 전 · 예시 질문만 보여요';render();return}
   st.textContent='불러오는 중…';render();try{const r=await fetch(QNA_URL);const j=await r.json();const m=new Map(j.rows.map(x=>[x.id,x]));
-   rows=QNA_DEFAULT.map(d=>({...d,...(m.get(d.id)||{})}));j.rows.filter(x=>!QNA_DEFAULT.some(d=>d.id==x.id)).forEach(x=>rows.push({g:'추가',...x}));cmts=j.cmts||[];st.textContent='';}catch(e){st.textContent='불러오지 못했어요 · 잠시 뒤 다시 열어 주세요'}render()}
+   rows=QNA_DEFAULT.map(d=>({...d,...(m.get(d.id)||{})}));j.rows.filter(x=>!QNA_DEFAULT.some(d=>d.id==x.id)).forEach(x=>rows.push({g:'추가',...x}));rows.forEach(r=>r._o={sang:r.sang||'',su:r.su||'',saved:m.has(r.id)});cmts=j.cmts||[];st.textContent='';}catch(e){st.textContent='불러오지 못했어요 · 잠시 뒤 다시 열어 주세요'}render()}
  async function save(id,btn){sync();const r=rows.find(x=>x.id==id);
-  if(btn)btn.textContent='저장 중…';try{const j=await post({id:r.id,g:r.g,q:r.q,sang:r.sang,su:r.su});
+  if(btn)btn.textContent='저장 중…';const o=r._o||{sang:'',su:'',saved:false};const body={id:r.id};if(!o.saved){body.g=r.g;body.q=r.q}
+   if((r.sang||'')!==o.sang)body.sang=r.sang||'';if((r.su||'')!==o.su)body.su=r.su||'';
+   if(o.saved&&!('sang' in body)&&!('su' in body)){if(btn){btn.textContent='바뀐 내용 없음';setTimeout(()=>btn.textContent='저장',1500)}return}
+   try{const j=await post(body);
+   if(j.ok){let ch=false;if(j.row){ch=(j.row.sang||'')!==(r.sang||'')||(j.row.su||'')!==(r.su||'');r.sang=j.row.sang;r.su=j.row.su}r._o={sang:r.sang||'',su:r.su||'',saved:true};if(ch){render();return}}
    if(btn)btn.textContent=j.ok?'저장됨':'비밀번호가 달라요';}catch(e){if(btn)btn.textContent='저장 실패'}if(btn)setTimeout(()=>btn.textContent='저장',1500)}
  const eb=document.getElementById('qna-edit');
  eb.onclick=()=>{if(edit){sync();edit=false;eb.textContent='답 쓰기';render();return}askPw(()=>{edit=true;eb.textContent='쓰기 끝내기';render()})};

@@ -68,7 +68,8 @@
   const pos=rest.filter((x,k)=>arr.indexOf(x)<first).length;rest.splice(pos,0,...picked);W[tab]=rest;sel.clear();st.textContent='';draw()};
  ov.querySelector('.ge-ungrp').onclick=()=>{const arr=W[tab];const gs=new Set(arr.filter(x=>sel.has(x)&&x.g).map(x=>x.g));if(!gs.size){st.textContent='풀 묶음의 이미지를 골라 주세요';return}
   arr.forEach(x=>{if(gs.has(x.g))delete x.g});sel.clear();st.textContent='';draw()};
- function openEd(k){tab=k||'frame';W=JSON.parse(JSON.stringify(GAL));sel=new Set();st.textContent='';draw();ov.classList.add('on');
+ let G0=null;
+ async function openEd(k){tab=k||'frame';ov.classList.add('on');st.textContent='최신 내용 불러오는 중…';await load();G0=JSON.parse(JSON.stringify(GAL));W=JSON.parse(JSON.stringify(GAL));sel=new Set();st.textContent='';draw();ov.classList.add('on');
   if(!sessionStorage.getItem('wonsu_pw')&&typeof QNA_URL!=='undefined'&&QNA_URL){pwb.classList.add('on');pwi.value='';setTimeout(()=>pwi.focus(),50)}}
  const close=()=>ov.classList.remove('on');
  pwb.querySelector('.ge-pwx').onclick=()=>{pwb.classList.remove('on');close()};
@@ -76,10 +77,11 @@
  pwb.querySelector('.ge-pwok').onclick=pwok;pwi.onkeydown=e=>{if(e.key=='Enter')pwok()};
  ov.querySelector('.ge-x').onclick=close;
  ov.querySelector('.ge-s').onclick=async()=>{
-  const g={};CATS.forEach(([k])=>g[k]=W[k]);
+  let g={};CATS.forEach(([k])=>{if(!G0||JSON.stringify(W[k])!==JSON.stringify(G0[k]))g[k]=W[k]});
+  if(!Object.keys(g).length){close();return}
   if(typeof QNA_URL!=='undefined'&&QNA_URL){st.textContent='저장 중…';
    try{const r=await fetch(QNA_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'gal',pw:sessionStorage.getItem('wonsu_pw')||'',gal:g})});const j=await r.json();
-    if(!j.ok){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}}catch(e){st.textContent='저장 실패 · 다시 눌러 주세요';return}}
+    if(!j.ok){st.textContent='비밀번호가 달라요';sessionStorage.removeItem('wonsu_pw');pwb.classList.add('on');return}if(j.gal)g=j.gal}catch(e){st.textContent='저장 실패 · 다시 눌러 주세요';return}}
   else localStorage.setItem(LS,JSON.stringify(g));
   apply(g);render();close()};
  document.querySelectorAll('.ge-open').forEach(b=>b.onclick=()=>openEd(b.dataset.tab));
