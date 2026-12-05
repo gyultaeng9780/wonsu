@@ -3,6 +3,7 @@
 (function(){
  const CATS=[['frame','인물'],['pair','공원'],['sang','상혁이네'],['su','수연이네'],['shop','소품샵 일러스트'],['token','소품샵 토큰'],['diy','DIY키트']];
  const DURL=id=>'https://lh3.googleusercontent.com/d/'+id+'=w2000';
+ const TH=(src,w)=>String(src).replace(/=w2000$/,'=w'+(w||700));
  const LS='wonsu_gal';
  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  CATS.forEach(([k])=>{if(!GAL[k])GAL[k]=[]});
@@ -13,26 +14,26 @@
  const badge=m=>m.length>1?`<b class="gstack">${m.length}</b>`:'';
  function render(){
   document.querySelectorAll('.gal[data-g]').forEach(el=>{const T=tiles(GAL[el.dataset.g]||[]);
-   el.innerHTML=T.length?T.map((m,i)=>{const x=m[0];return `<div class="gi${m.length>1?' grp':''}" data-i="${i}" data-n="No.${String(i+1).padStart(2,'0')}"><img src="${x.src}" alt="${esc(x.t)}" loading="lazy" width="${x.w}" height="${x.h}">${badge(m)}<span>${esc(x.t)}${m.length>1?` 외 ${m.length-1}장`:''}</span></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   el.innerHTML=T.length?T.map((m,i)=>{const x=m[0];return `<div class="gi${m.length>1?' grp':''}" data-i="${i}" data-n="No.${String(i+1).padStart(2,'0')}"><img src="${TH(x.src)}" alt="${esc(x.t)}" loading="lazy" decoding="async" width="${x.w}" height="${x.h}">${badge(m)}<span>${esc(x.t)}${m.length>1?` 외 ${m.length-1}장`:''}</span></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));el.querySelectorAll('.gi').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))});
   const sh=document.querySelector('[data-shop]');
   if(sh){const T=tiles(GAL.shop);const nm=t=>esc(String(t||'').replace(/_.*$/,''));
    const url=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return esc(u)};
-   sh.innerHTML=T.length?T.map((m,i)=>{const a=String(m[0].a||'').trim(),u=url(m[0].u);return `<div class="bp${m.length>1?' grp':''}" data-i="${i}"><div class="bph"><span>WS-${String(i+1).padStart(2,'0')}</span><em>ARCHENEMY GOODS</em></div><div class="bpb"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}${a?`<span class="bpa"><small>작가</small>${esc(a.startsWith('@')?a:'@'+a)}</span>`:''}</div><div class="bpn"><b>${nm(m[0].t)}</b><small>${m.length>1?m.length+'EA':'1EA'}</small></div><div class="bpf"><i></i>${u?`<a class="bpl" href="${u}" target="_blank" rel="noopener">VIEW ORIGINAL</a>`:'<span>COMMISSION · 怨讐</span>'}</div></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   sh.innerHTML=T.length?T.map((m,i)=>{const a=String(m[0].a||'').trim(),u=url(m[0].u);return `<div class="bp${m.length>1?' grp':''}" data-i="${i}"><div class="bph"><span>WS-${String(i+1).padStart(2,'0')}</span><em>ARCHENEMY GOODS</em></div><div class="bpb"><img src="${TH(m[0].src,600)}" alt="${esc(m[0].t)}" loading="lazy" decoding="async">${badge(m)}${a?`<span class="bpa"><small>작가</small>${esc(a.startsWith('@')?a:'@'+a)}</span>`:''}</div><div class="bpn"><b>${nm(m[0].t)}</b><small>${m.length>1?m.length+'EA':'1EA'}</small></div><div class="bpf"><i></i>${u?`<a class="bpl" href="${u}" target="_blank" rel="noopener">VIEW ORIGINAL</a>`:'<span>COMMISSION · 怨讐</span>'}</div></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    sh.querySelectorAll('.bpl').forEach(a=>a.onclick=e=>e.stopPropagation());
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.bp').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const tk=document.querySelector('[data-token]');
-  if(tk){const T=tiles(GAL.token||[]);tk.innerHTML=T.length?T.map((m,i)=>`<div class="zb${m.length>1?' grp':''}" data-i="${i}"><div class="hc"><b>TOKEN ${String(i+1).padStart(2,'0')}</b><span>${esc(String(m[0].t||'').replace(/_.*$/,''))}</span></div><div class="zp"></div><div class="pk"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div></div>`).join(''):'<div class="gnone">아직 토큰이 없어요</div>';
+  if(tk){const T=tiles(GAL.token||[]);tk.innerHTML=T.length?T.map((m,i)=>`<div class="zb${m.length>1?' grp':''}" data-i="${i}"><div class="hc"><b>TOKEN ${String(i+1).padStart(2,'0')}</b><span>${esc(String(m[0].t||'').replace(/_.*$/,''))}</span></div><div class="zp"></div><div class="pk"><img src="${TH(m[0].src,600)}" alt="${esc(m[0].t)}" loading="lazy" decoding="async">${badge(m)}</div></div>`).join(''):'<div class="gnone">아직 토큰이 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));tk.querySelectorAll('.zb').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const dy=document.querySelector('[data-diy]');
-  if(dy){const T=tiles(GAL.diy||[]);const nm=t=>esc(String(t||'').replace(/_.*$/,''));dy.innerHTML=T.length?T.map((m,i)=>`<div class="tw"><div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}<span class="ds">DIY</span></div><b>${nm(m[0].t)}</b><div class="bc"><span>KIT-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+  if(dy){const T=tiles(GAL.diy||[]);const nm=t=>esc(String(t||'').replace(/_.*$/,''));dy.innerHTML=T.length?T.map((m,i)=>`<div class="tw"><div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${TH(m[0].src,600)}" alt="${esc(m[0].t)}" loading="lazy" decoding="async">${badge(m)}<span class="ds">DIY</span></div><b>${nm(m[0].t)}</b><div class="bc"><span>KIT-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));dy.querySelectorAll('.gtag').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   slide(0);
  }
  // 페어틀 넘겨보기
  const im=document.getElementById('pf-img'),n=document.getElementById('pf-n');
  function slide(d){if(!im)return;const L=GAL.frame;const box=im.closest('.pf');box.style.display=L.length?'':'none';if(!L.length)return;
-  pf=(pf+d+L.length)%L.length;im.src=L[pf].src;im.alt=L[pf].t;n.textContent=(pf+1)+' / '+L.length;
+  pf=(pf+d+L.length)%L.length;im.src=TH(L[pf].src,1400);im.alt=L[pf].t;n.textContent=(pf+1)+' / '+L.length;
   document.getElementById('pf-p').style.visibility=document.getElementById('pf-x').style.visibility=L.length>1?'':'hidden'}
  if(im){document.getElementById('pf-p').onclick=()=>slide(-1);document.getElementById('pf-x').onclick=()=>slide(1);im.onclick=()=>openLB(GAL.frame,pf)}
 
@@ -67,7 +68,7 @@
   ov.querySelectorAll('.ge-tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.k==tab);b.innerHTML=`<span>${CATS.find(c=>c[0]==b.dataset.k)[1]}</span><i>${W[b.dataset.k].length}</i>`});
   const arr=W[tab];
   list.innerHTML=arr.length?arr.map((x,i)=>`<div class="ge-c${x.g?' ing':''}${sel.has(x)?' sel':''}" draggable="true" data-i="${i}" style="${x.g?`--gc:${gcol(x.g)}`:''}">
-   <div class="ge-t"><img src="${x.src}" alt="" draggable="false"><span class="ge-no">${i+1}</span><button class="ge-sel${sel.has(x)?' on':''}" title="고르기"></button>${x.g?`<span class="ge-gt" style="background:${gcol(x.g)}">묶음 ${arr.filter(y=>y.g===x.g).indexOf(x)+1}</span><span class="ge-mvs"><button class="ge-mv" data-d="-1" title="묶음 안에서 앞으로"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M6.75 1.5L3.25 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="ge-mv" data-d="1" title="묶음 안에서 뒤로"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M3.25 1.5L6.75 5 3.25 8.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></span>`:''}<button class="ge-del" title="삭제"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+   <div class="ge-t"><img src="${TH(x.src,400)}" alt="" draggable="false" loading="lazy" decoding="async"><span class="ge-no">${i+1}</span><button class="ge-sel${sel.has(x)?' on':''}" title="고르기"></button>${x.g?`<span class="ge-gt" style="background:${gcol(x.g)}">묶음 ${arr.filter(y=>y.g===x.g).indexOf(x)+1}</span><span class="ge-mvs"><button class="ge-mv" data-d="-1" title="묶음 안에서 앞으로"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M6.75 1.5L3.25 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button><button class="ge-mv" data-d="1" title="묶음 안에서 뒤로"><svg viewBox="0 0 10 10" width="9" height="9"><path d="M3.25 1.5L6.75 5 3.25 8.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button></span>`:''}<button class="ge-del" title="삭제"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
    <input class="ge-n" value="${esc(x.t)}" placeholder="이름">${tab=='shop'?`<input class="ge-a" value="${esc(x.a||'')}" placeholder="작가 아이디 (@없이도 OK)"><input class="ge-u" value="${esc(x.u||'')}" placeholder="링크 주소">`:''}
    <select class="ge-k">${CATS.map(([k,l])=>`<option value="${k}"${k==tab?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')
    :'<div class="gnone">이 분류에는 이미지가 없어요</div>';

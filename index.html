@@ -490,7 +490,7 @@ body{min-height:900px}
   <div class="date">'26 11 21</div></div>
  <div class="ttl"><div class="k">FILE 0429 · 怨讐</div><div class="col"><div class="t serif">원수</div><div class="tag">관계 상태 : 최악</div></div></div>
  <div class="mainbot">
-  <div class="pair"><div class="p"><img src="img/a_face.png" alt="원상혁"><div class="no">No.01 원상혁</div></div><div class="bar"></div><div class="p"><img src="img/b_face.png" alt="오수연"><div class="no">No.02 오수연</div></div></div>
+  <div class="pair"><div class="p"><img src="img/a_face.jpg" alt="원상혁"><div class="no">No.01 원상혁</div></div><div class="bar"></div><div class="p"><img src="img/b_face.jpg" alt="오수연"><div class="no">No.02 오수연</div></div></div>
   <div class="kw">가부장남 × 진취여성<br>싸가지 × 컨트롤프릭<br><span class="red">이해불가 혐관</span></div>
   <div class="info">원상혁 · 29 · 190cm · 체육관 관장<br>오수연 · 25 · 150cm · 회계</div>
  </div>
@@ -500,14 +500,14 @@ body{min-height:900px}
 <section class="page" id="p-people"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · 인물</div><h2 class="serif">인물</h2></div><div class="ged"><p>No.01 · No.02</p><button class="ge-open" data-tab="frame">이미지 편집</button></div></div>
  <div class="pf">
-  <div class="pf-v"><img id="pf-img" alt=""></div>
+  <div class="pf-v"><img id="pf-img" alt="" loading="lazy" decoding="async"></div>
   <div class="pf-c"><button class="pf-b" id="pf-p" aria-label="이전"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pf-n">1 / 2</span><button class="pf-b" id="pf-x" aria-label="다음"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3L11 8L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  </div>
 </div></section>
 
 <section class="page" id="p-fortune"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · COMPATIBILITY</div><h2 class="serif">궁합</h2></div><p id="ft-date"></p></div>
- <div class="ftw"><div class="ftp"><div style="background-image:url(img/a_face.png)"></div><i></i><div style="background-image:url(img/b_face.png)"></div></div>
+ <div class="ftw"><div class="ftp"><div style="background-image:url(img/a_face.jpg)"></div><i></i><div style="background-image:url(img/b_face.jpg)"></div></div>
  <div><div class="ftk">오늘의 원수 궁합</div><div class="ftn" id="ft-n">3%</div><div class="ftd" id="ft-d"></div><div id="ft-b"></div><div class="ftl" id="ft-l"></div><div class="ftnote">매일 자정에 바뀌어요</div></div></div>
 </div></section>
 <section class="page" id="p-qna"><div class="box">
@@ -614,7 +614,7 @@ document.querySelectorAll('.street').forEach(st=>{
  cv.addEventListener('wheel',e=>{e.preventDefault();set(target+(e.deltaY+e.deltaX)*.15)},{passive:false});
  st.querySelectorAll('.tabs button').forEach(b=>{const t=ZT.find(z=>z[1]==b.textContent);b.onclick=()=>set(t?t[0]:+b.dataset.x)});
  const mm=st.querySelector('canvas.mm');if(mm){mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect();set((e.clientX-r.left)/r.width*WORLD-W/2)})}
- (function loop(){ox+=(target-ox)*.15;if(mm)drawMini(mm,ox);if(st.closest('.page.on'))st._draw();requestAnimationFrame(loop)})();
+ let lt=0;(function loop(t){if(st.offsetParent){const mv=Math.abs(target-ox)>.3;if(mv)ox+=(target-ox)*.15;else ox=target;if(mv||t-lt>120){lt=t;if(mm)drawMini(mm,ox);st._draw()}}requestAnimationFrame(loop)})(0);
 });
 
 // ── 행동 로그 (나중에 시뮬레이션에서 addLog 호출) — 문장형
@@ -685,6 +685,6 @@ const GAL={"diy": [], "token": [], "frame": [{"src": "gallery/pair/pair05.jpg", 
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261205l" defer></script><script src="sim.js?v=20261122g" defer></script>
+<script src="gal-edit.js?v=20261205m" defer></script><script src="sim.js?v=20261122g" defer></script>
 </body>
 </html>
