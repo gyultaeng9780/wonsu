@@ -19,6 +19,7 @@
  function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];const pc=cat;if(id&&CATS.some(x=>x.id==id))cat=id;if(pc!==cat){edit=false;open=null}cats();lbl();if(data)render()}
  function lbl(){if(st)st.textContent=cat=='sh'?'원수 성향표':cat=='tc'?'부위별 터치 반응':'가능충 농도 체크리스트';if(eb)eb.textContent=(cat=='sh'||cat=='tc')?(edit?'수정 끝내기':'글 수정'):(edit?'체크 끝내기':'체크하기')}
  addEventListener('hashchange',fromHash);fromHash();
+ let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(cat=='tc'&&data&&!(document.activeElement&&document.activeElement.isContentEditable))render()},200)});
  const SH=[['식욕',55,'증량 할 땐 많이 먹음',15,'정말 딱 살기위해 먹는다',['소식','대식가']],['수면욕',46,'평범함',24,'12시에 자고 새벽 5~6시에 일어날듯',['잠없음','잠많음']],['건강',87,'복싱함',40,'앉아서 하루종일 일만해서... 그래도 주 1회 조깅할 듯',['겨우 살아있음','건강 튼튼!']],['성격',77,'성격 안좋음 싸가지 없음',100,'어린애가 오수연 보다가 울듯 너무 어두워서',['착하거나 밝음','나쁘거나 어두움']],['애교',100,'?',100,'단 0.1도 없음',['애교쟁이','애교가뭐지']],['친화력',41,'평범함',4,'존재감부터 없는데 친해질 의지도 없음',['슈퍼 아싸','슈퍼 인싸']],['성욕',70,'?',0,'진짜 으... 할듯',['거의없음','불끈불끈']],
   ['재력',67,'체육관 운영함',72,'집안부터 땅부자',['한푼도 없다','재벌']],['두뇌',53,'평범함',88,'멍청한 사람 이해못함',['맹충맹충','천재']],['감수성',9,'슬픈거 봐도 안움',1,'눈물샘 말라서 안구건조증 있을듯',['매마름','넘쳐남']],['미술',14,'완전 못함',61,'안목은 있음. 근데 실천은 못함',['엉망진창','예술가급']],['공설외모',68,'?',61,'표정이라곤 부정적인 거 밖에 없어서...',['못생김','아름다움']],['요리',40,'평범함',38,'요리. 라는 행위를 거의 스스로 하지 않음. 근데 레시피는 잘봐서 평타',['망금술사','셰프급']],['도덕성',40,'?',49,'법이 있으니까 지킨다 느낌',['거의없음','법 없이도 사실분']]];
  const SHG=[['gallery/sang/sang14.jpg','원상혁 성향표 1'],['gallery/sang/sang15.jpg','원상혁 성향표 2'],['gallery/sh/su1.jpg','오수연 성향표 1'],['gallery/sh/su2.jpg','오수연 성향표 2']];
@@ -51,6 +52,7 @@
    ${TCP.map(box).join('')}
    <div class="tc-sum">${ed(9199,S,TCS[S],'tc-st')}</div></div>
   <div class="ck-cr"><a href="https://x.com/Parkmob_PBL/status/1832441062948008087" target="_blank" rel="noopener">원본 양식 ↗</a><span>양식 @PARKMOB_PBLLAYOUT</span></div></div>`;
+  const fit=p=>{p.style.fontSize='';let f=parseFloat(getComputedStyle(p).fontSize),n=0;while(p.scrollWidth>p.clientWidth+1&&n++<20){f*=.95;p.style.fontSize=f+'px'}};root.querySelectorAll('.tc-b p').forEach(p=>{fit(p);p.addEventListener('input',()=>fit(p))});
   root.querySelectorAll('.tc-tabs [data-w]').forEach(b=>b.onclick=()=>{tcw=b.dataset.w;render()});
   if(edit)root.querySelectorAll('[contenteditable]').forEach(p=>{const r=+p.dataset.r,s=p.dataset.s,d=p.dataset.d;
    p.onkeydown=e=>{if(e.key=='Enter'&&!(r==9199&&e.shiftKey)){e.preventDefault();p.blur()}};
