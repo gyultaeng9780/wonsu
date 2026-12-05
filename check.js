@@ -52,7 +52,7 @@
    ${TCP.map(box).join('')}
    <div class="tc-sum">${ed(9199,S,TCS[S],'tc-st')}</div></div>
   <div class="ck-cr"><a href="https://x.com/Parkmob_PBL/status/1832441062948008087" target="_blank" rel="noopener">원본 양식 ↗</a><span>양식 @PARKMOB_PBLLAYOUT</span></div></div>`;
-  const fit=p=>{p.style.fontSize='';let f=parseFloat(getComputedStyle(p).fontSize),n=0;while(p.scrollWidth>p.clientWidth+1&&n++<20){f*=.95;p.style.fontSize=f+'px'}};root.querySelectorAll('.tc-b p').forEach(p=>{fit(p);p.addEventListener('input',()=>fit(p))});
+  const fit=p=>{p.style.fontSize='';let f=parseFloat(getComputedStyle(p).fontSize),n=0;while(p.scrollWidth>p.clientWidth+1&&n++<20){f*=.95;p.style.fontSize=f+'px'}};root.querySelectorAll('.tc-b p').forEach(p=>{fit(p);p.addEventListener('input',()=>fit(p))});if(document.fonts)document.fonts.ready.then(()=>root.querySelectorAll('.tc-b p').forEach(fit));
   root.querySelectorAll('.tc-tabs [data-w]').forEach(b=>b.onclick=()=>{tcw=b.dataset.w;render()});
   if(edit)root.querySelectorAll('[contenteditable]').forEach(p=>{const r=+p.dataset.r,s=p.dataset.s,d=p.dataset.d;
    p.onkeydown=e=>{if(e.key=='Enter'&&!(r==9199&&e.shiftKey)){e.preventDefault();p.blur()}};
