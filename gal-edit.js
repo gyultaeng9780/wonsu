@@ -17,7 +17,9 @@
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));el.querySelectorAll('.gi').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))});
   const sh=document.querySelector('[data-shop]');
   if(sh){const T=tiles(GAL.shop);const nm=t=>esc(String(t||'').replace(/_.*$/,''));
-   sh.innerHTML=T.length?T.map((m,i)=>`<div class="bp${m.length>1?' grp':''}" data-i="${i}"><div class="bph"><span>WS-${String(i+1).padStart(2,'0')}</span><em>ARCHENEMY GOODS</em></div><div class="bpb"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="bpn"><b>${nm(m[0].t)}</b><small>${m.length>1?m.length+'EA':'1EA'}</small></div><div class="bpf"><span>COMMISSION · 怨讐</span><i></i></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   const url=u=>{u=String(u||'').trim();if(!u)return'';if(!/^https?:\/\//i.test(u))u='https://'+u;return esc(u)};
+   sh.innerHTML=T.length?T.map((m,i)=>{const a=String(m[0].a||'').trim(),u=url(m[0].u);return `<div class="bp${m.length>1?' grp':''}" data-i="${i}"><div class="bph"><span>WS-${String(i+1).padStart(2,'0')}</span><em>ARCHENEMY GOODS</em></div><div class="bpb"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}${a?`<span class="bpa"><small>작가</small>${esc(a.startsWith('@')?a:'@'+a)}</span>`:''}</div><div class="bpn"><b>${nm(m[0].t)}</b><small>${m.length>1?m.length+'EA':'1EA'}</small></div><div class="bpf"><i></i>${u?`<a class="bpl" href="${u}" target="_blank" rel="noopener">VIEW ORIGINAL</a>`:'<span>COMMISSION · 怨讐</span>'}</div></div>`}).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   sh.querySelectorAll('.bpl').forEach(a=>a.onclick=e=>e.stopPropagation());
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.bp').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const tk=document.querySelector('[data-token]');
   if(tk){const T=tiles(GAL.token||[]);tk.innerHTML=T.length?T.map((m,i)=>`<div class="zb${m.length>1?' grp':''}" data-i="${i}"><div class="hc"><b>TOKEN ${String(i+1).padStart(2,'0')}</b><span>${esc(String(m[0].t||'').replace(/_.*$/,''))}</span></div><div class="zp"></div><div class="pk"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div></div>`).join(''):'<div class="gnone">아직 토큰이 없어요</div>';
@@ -61,11 +63,12 @@
   const arr=W[tab];
   list.innerHTML=arr.length?arr.map((x,i)=>`<div class="ge-c${x.g?' ing':''}${sel.has(x)?' sel':''}" draggable="true" data-i="${i}" style="${x.g?`--gc:${gcol(x.g)}`:''}">
    <div class="ge-t"><img src="${x.src}" alt="" draggable="false"><span class="ge-no">${i+1}</span><button class="ge-sel${sel.has(x)?' on':''}" title="고르기"></button>${x.g?`<span class="ge-gt" style="background:${gcol(x.g)}">묶음</span>`:''}<button class="ge-del" title="삭제"><svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><path d="M3 3L13 13M13 3L3 13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
-   <input class="ge-n" value="${esc(x.t)}" placeholder="이름">
+   <input class="ge-n" value="${esc(x.t)}" placeholder="이름">${tab=='shop'?`<input class="ge-a" value="${esc(x.a||'')}" placeholder="작가 아이디 (@없이도 OK)"><input class="ge-u" value="${esc(x.u||'')}" placeholder="링크 주소">`:''}
    <select class="ge-k">${CATS.map(([k,l])=>`<option value="${k}"${k==tab?' selected':''}>${l}</option>`).join('')}</select></div>`).join('')
    :'<div class="gnone">이 분류에는 이미지가 없어요</div>';
   list.querySelectorAll('.ge-c').forEach(c=>{const i=+c.dataset.i;
    c.querySelector('.ge-n').oninput=e=>arr[i].t=e.target.value;
+   const ia=c.querySelector('.ge-a'),iu=c.querySelector('.ge-u');if(ia)ia.oninput=e=>{arr[i].a=e.target.value.trim();if(!arr[i].a)delete arr[i].a};if(iu)iu.oninput=e=>{arr[i].u=e.target.value.trim();if(!arr[i].u)delete arr[i].u};
    c.querySelector('.ge-k').onchange=e=>{const x=arr[i];const mv=x.g?arr.filter(y=>y.g===x.g):[x];W[tab]=arr.filter(y=>!mv.includes(y));W[e.target.value].push(...mv);sel.clear();draw()};
    c.querySelector('.ge-sel').onclick=e=>{e.stopPropagation();sel.has(arr[i])?sel.delete(arr[i]):sel.add(arr[i]);draw()};
    c.querySelector('.ge-del').onclick=()=>{if(confirm(`'${arr[i].t}' 이미지를 지울까요? (드라이브 사진도 휴지통으로 가요)`)){arr.splice(i,1);draw()}};
@@ -118,5 +121,5 @@
  document.querySelectorAll('.ge-open').forEach(b=>b.onclick=()=>openEd(b.dataset.tab));
  addEventListener('keydown',e=>{if(e.key=='Escape'&&ov.classList.contains('on')&&!document.getElementById('lb').classList.contains('on'))close()});
 
- render();load();
+ window.__galRender=render;render();load();
 })();
