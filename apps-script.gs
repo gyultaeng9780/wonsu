@@ -21,9 +21,9 @@ function doPost(e) {
   const d = JSON.parse(e.postData.contents);
   if (d.pw !== PropertiesService.getScriptProperties().getProperty('PW')) return out({ ok: false });
   if (d.type === 'gal') { const lk = LockService.getScriptLock(); lk.waitLock(10000); try { const c = galSh().getRange('A1'); const old = c.getValue(); const g = Object.assign(old ? JSON.parse(old) : {}, d.gal); c.setValue(JSON.stringify(g)); return out({ ok: true, gal: g }); } finally { lk.releaseLock(); } }
-  if (d.type === 'gup') { const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'image/jpeg', d.name || 'image.jpg'); const f = galFolder(d.k).createFile(blob); galBust(); return out({ ok: true, id: f.getId() }); }
-  if (d.type === 'gdel') { (d.ids || []).forEach(id => { try { DriveApp.getFileById(id).setTrashed(true); } catch (x) {} }); galBust(); return out({ ok: true }); }
-  if (d.type === 'gmv') { (d.mv || []).forEach(m => { try { DriveApp.getFileById(m.id).moveTo(galFolder(m.k)); } catch (x) {} }); galBust(); return out({ ok: true }); }
+  if (d.type === 'gup') { if (!GAL_FOLDERS[d.k] || !/^image\//.test(d.mime || '')) return out({ ok: false, err: 'bad' }); const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime || 'image/jpeg', d.name || 'image.jpg'); const f = galFolder(d.k).createFile(blob); galBust(); return out({ ok: true, id: f.getId() }); }
+  if (d.type === 'gdel') { (d.ids || []).forEach(id => { try { const f = DriveApp.getFileById(id); if (inGal(f)) f.setTrashed(true); } catch (x) {} }); galBust(); return out({ ok: true }); }
+  if (d.type === 'gmv') { (d.mv || []).forEach(m => { try { const f = DriveApp.getFileById(m.id); if (inGal(f) && GAL_FOLDERS[m.k]) f.moveTo(galFolder(m.k)); } catch (x) {} }); galBust(); return out({ ok: true }); }
   if (d.type === 'chk') { chkWrite(d); return out(Object.assign({ ok: true }, chkRead())); }
   if (d.type === 'chkt') { const k = CHK_TXT[d.k]; if (k) chkSh().getRange(k).setValue(d.t || ''); return out({ ok: true }); }
   if (d.type === 'chkm') { const c = cmSh(), cv = c.getDataRange().getValues(); const j = cv.findIndex((m, k) => k > 0 && Number(m[0]) === Number(d.r) && String(m[1]) === String(d.side)); if (j > 0) { if (d.t) c.getRange(j + 1, 1, 1, 4).setValues([[Number(d.r), d.side, d.t, new Date()]]); else c.deleteRow(j + 1); } else if (d.t) c.appendRow([Number(d.r), d.side, d.t, new Date()]); return out({ ok: true }); }
@@ -99,6 +99,8 @@ function galRoot() {
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   p.setProperty('GAL_ROOT', f.getId()); return f;
 }
+// 갤러리 폴더(원수/갤러리/…) 안에 있는 파일인지 — 그 밖의 파일은 지우거나 옮기지 않음
+function inGal(f) { const ids = Object.keys(GAL_FOLDERS).map(k => galFolder(k).getId()); const ps = f.getParents(); while (ps.hasNext()) { if (ids.indexOf(ps.next().getId()) >= 0) return true; } return false; }
 function galFolder(k) { const r = galRoot(), n = GAL_FOLDERS[k] || GAL_FOLDERS.frame; const it = r.getFoldersByName(n); return it.hasNext() ? it.next() : r.createFolder(n); }
 function galList() {
   const o = {};
