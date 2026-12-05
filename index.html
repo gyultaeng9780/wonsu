@@ -395,6 +395,33 @@ body{min-height:900px}
 .tags .gstack{top:6px;right:6px}
 .tags .gnone{width:100%;text-align:center;padding:80px 0;color:#777}
 @media (max-width:1100px){.tags{gap:18px 12px}.tags .gtag{width:calc(50% - 6px);padding:28px 10px 10px}.tags .im{height:130px}.tags .bc i{width:44px}}
+/* 소품샵 일러스트 블리스터 팩 */
+.bls{display:flex;flex-wrap:wrap;gap:30px 24px;justify-content:center;padding:4px 0 36px}
+.bls .bp{position:relative;width:230px;background:#e9e6df;border-radius:8px;padding:30px 14px 12px;box-shadow:0 12px 22px #0009;cursor:zoom-in;transition:transform .2s;color:#2a2a2a}
+.bls .bp:hover{transform:translateY(-4px)}
+.bls .bp:before{content:"";position:absolute;top:10px;left:50%;width:44px;height:12px;margin-left:-22px;border-radius:6px;background:#2a2a2a;box-shadow:inset 0 0 0 2px #c9c5bc}
+.bls .bh{position:absolute;top:8px;left:12px;right:12px;display:flex;justify-content:space-between;font:9.5px/16px var(--mono);color:#888;letter-spacing:1px;pointer-events:none}
+.bls .bh em{font-style:normal;font-size:8px}
+.bls .bl{position:relative;height:190px;border-radius:16px;background:linear-gradient(135deg,#ffffffee,#ffffff8c 55%,#ffffffcc);box-shadow:0 0 0 5px #f4f2ed,0 0 0 6px #d6d2c9,0 8px 12px #0003,inset 0 -6px 14px #0000000d;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bls .bl img{max-height:84%;max-width:84%;display:block;position:relative;z-index:1}
+.bls .bl:after{content:"";position:absolute;left:10%;top:6%;width:26%;height:74%;border-radius:12px;background:linear-gradient(#ffffffb0,#ffffff00);transform:skewX(-8deg);z-index:2;pointer-events:none}
+.bls .bl:before{content:"";position:absolute;right:9%;bottom:8%;width:10%;height:22%;border-radius:8px;background:linear-gradient(#ffffff00,#ffffff80);z-index:2}
+.bls .gstack{top:8px;right:8px;z-index:3}
+.bls .bt{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px}
+.bls .bt b{font:700 13px 'Noto Sans KR',sans-serif;word-break:keep-all}
+.bls .bt small{flex:none;height:20px;padding:0 7px;display:flex;align-items:center;font:700 10px var(--mono);color:#fff;background:linear-gradient(90deg,#b3121b 50%,#6f6ab4 50%);border-radius:2px}
+.bls .bf{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:8px;border-top:1px dashed #aaa;font:9px var(--mono);color:#888;letter-spacing:1px}
+.bls .bf i{display:block;width:56px;height:13px;background:repeating-linear-gradient(90deg,#3a3a3a 0 1px,transparent 1px 3px,#3a3a3a 3px 5px,transparent 5px 6px)}
+.bls .gnone{width:100%;text-align:center;padding:80px 0;color:#777}
+@media (max-width:1100px){.bls{gap:18px 12px}.bls .bp{width:calc(50% - 6px);padding:28px 10px 10px}.bls .bl{height:140px}.bls .bh em{display:none}.bls .bf span{font-size:8px}}
+/* DIY 키트 택 + 끈 */
+.tags.dk{gap:44px 24px;padding-top:30px}
+.tags.dk .tw{position:relative}
+.tags.dk .tw:before{content:"";position:absolute;left:50%;top:-30px;width:28px;height:44px;margin-left:-14px;border:2px solid #b3121b;border-bottom:0;border-right-color:#6f6ab4;border-top-color:#8a5a6f;border-radius:14px 14px 0 0;z-index:2;pointer-events:none}
+.tags.dk .gtag:hover{transform:translateY(-4px) rotate(1.5deg)}
+.tags.dk .ds{position:absolute;left:8px;bottom:8px;width:40px;height:40px;border:2px solid #b3121b;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 11px var(--mono);color:#b3121b;transform:rotate(-14deg);opacity:.85;background:#ffffffb0}
+.tags.dk .gtag{border-top:0}
+@media (max-width:1100px){.tags.dk .tw{width:calc(50% - 6px)}.tags.dk .tw .gtag{width:100%}}
 /* 소품샵 구역 제목 + 토큰 지퍼백 */
 .shh{display:flex;align-items:center;gap:10px;margin:6px 0 22px;padding-bottom:10px;border-bottom:1px solid #2e2e31;font:700 16px 'Noto Sans KR',sans-serif;color:#ddd}
 .shh i{font:11px var(--mono);font-style:normal;color:#b3121b;letter-spacing:2px}
@@ -521,12 +548,12 @@ body{min-height:900px}
 </div></section>
 <section class="page" id="p-shop"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · GOODS</div><h2 class="serif">소품샵</h2></div><div class="ged"><p>커미션 굿즈</p><button class="ge-open" data-tab="shop">일러스트 편집</button></div></div>
- <div class="sec"><h3 class="shh"><i>01</i>일러스트</h3><div class="tags" data-shop></div><h3 class="shh"><i>02</i>토큰<button class="ge-open" data-tab="token">토큰 편집</button></h3><div class="zbs" data-token></div></div>
+ <div class="sec"><h3 class="shh"><i>01</i>일러스트</h3><div class="bls" data-shop></div><h3 class="shh"><i>02</i>토큰<button class="ge-open" data-tab="token">토큰 편집</button></h3><div class="zbs" data-token></div></div>
 </div></section>
 <!-- DIY키트 -->
 <section class="page" id="p-diy"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · DIY</div><h2 class="serif">DIY키트</h2></div><div class="ged"><p>DIY 키트</p><button class="ge-open" data-tab="diy">이미지 편집</button></div></div>
- <div class="sec"><div class="grid" data-diy></div></div>
+ <div class="sec"><div class="tags dk" data-diy></div></div>
 </div></section>
 
 <!-- 플레이리스트 -->
@@ -655,6 +682,6 @@ const GAL={"diy": [], "token": [], "frame": [{"src": "gallery/pair/pair05.jpg", 
 route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p._up()),60);
 </script>
 
-<script src="gal-edit.js?v=20261205f" defer></script><script src="sim.js?v=20261122g" defer></script>
+<script src="gal-edit.js?v=20261205g" defer></script><script src="sim.js?v=20261122g" defer></script>
 </body>
 </html>

@@ -17,14 +17,14 @@
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));el.querySelectorAll('.gi').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))});
   const sh=document.querySelector('[data-shop]');
   if(sh){const T=tiles(GAL.shop);const nm=t=>esc(String(t||'').replace(/_.*$/,''));
-   sh.innerHTML=T.length?T.map((m,i)=>`<div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><b>${nm(m[0].t)}</b><div class="bc"><span>WS-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
-   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.gtag').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
+   sh.innerHTML=T.length?T.map((m,i)=>`<div class="bp${m.length>1?' grp':''}" data-i="${i}"><div class="bh"><span>WS-${String(i+1).padStart(2,'0')}</span><em>ARCHENEMY GOODS</em></div><div class="bl"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="bt"><b>${nm(m[0].t)}</b><small>${m.length>1?m.length+'EA':'1EA'}</small></div><div class="bf"><span>COMMISSION · 怨讐</span><i></i></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));sh.querySelectorAll('.bp').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const tk=document.querySelector('[data-token]');
   if(tk){const T=tiles(GAL.token||[]);tk.innerHTML=T.length?T.map((m,i)=>`<div class="zb${m.length>1?' grp':''}" data-i="${i}"><div class="hc"><b>TOKEN ${String(i+1).padStart(2,'0')}</b><span>${esc(String(m[0].t||'').replace(/_.*$/,''))}</span></div><div class="zp"></div><div class="pk"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div></div>`).join(''):'<div class="gnone">아직 토큰이 없어요</div>';
    const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));tk.querySelectorAll('.zb').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   const dy=document.querySelector('[data-diy]');
-  if(dy){const T=tiles(GAL.diy||[]);dy.innerHTML=T.length?T.map((m,i)=>`<div class="it${m.length>1?' grp':''}" data-i="${i}" style="cursor:zoom-in"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}</div><div class="tx">${esc(m[0].t)}<small>DIY 키트${m.length>1?` · ${m.length}장`:''}</small></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
-   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));dy.querySelectorAll('.it').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
+  if(dy){const T=tiles(GAL.diy||[]);const nm=t=>esc(String(t||'').replace(/_.*$/,''));dy.innerHTML=T.length?T.map((m,i)=>`<div class="tw"><div class="gtag${m.length>1?' grp':''}" data-i="${i}"><div class="im"><img src="${m[0].src}" alt="${esc(m[0].t)}" loading="lazy">${badge(m)}<span class="ds">DIY</span></div><b>${nm(m[0].t)}</b><div class="bc"><span>KIT-${String(i+1).padStart(2,'0')}${m.length>1?` · ${m.length}EA`:''}</span><i></i></div></div></div>`).join(''):'<div class="gnone">아직 이미지가 없어요</div>';
+   const F=T.flat(),st0=T.map(m=>F.indexOf(m[0]));dy.querySelectorAll('.gtag').forEach(g=>g.onclick=()=>openLB(F,st0[+g.dataset.i]))}
   slide(0);
  }
  // 페어틀 넘겨보기
