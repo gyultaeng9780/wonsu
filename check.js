@@ -4,6 +4,8 @@
  const ORIG='https://docs.google.com/spreadsheets/d/1Ci3visIft-cLCXHiMeNcIPE5xJLnS-s54sSX3_SgY4I/edit';
  const L=['완전 가능','가능','하면 해','불가능','완전 불가능'],PT=[4,3,2,.5,0],W={MILD:1,MEDIUM:2,SPICY:4};
  const NM={a:'원상혁',b:'오수연'};
+ const CATS=[{id:'gn',name:'가능충 농도'}]; // 체크리스트를 더 만들면 여기에 추가
+ let cat='gn';
  let data=null,memos={},edit=false,tab='MILD',open=null,afterPw=null;
  const root=document.getElementById('ck-root');if(!root)return;
  const st=document.getElementById('ck-st'),eb=document.getElementById('ck-edit');
@@ -13,6 +15,9 @@
  const post=async body=>{const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({pw:getPw(),...body})});const j=await r.json();if(j.ok===false)sessionStorage.removeItem('wonsu_pw');return j};
  const setMemos=list=>{memos={};(list||[]).forEach(m=>memos[m.r+m.side]=m.t)};
  function pct(s){let a=0,m=0;data.secs.forEach(sec=>{const w=W[sec.n]||1;m+=sec.items.length*4*w;sec.items.forEach(it=>{if(it[s]>=0)a+=PT[it[s]]*w})});return m?Math.round(a/m*100):0}
+ function cats(){const c=document.getElementById('ck-cats');if(!c)return;c.innerHTML=CATS.map((x,i)=>`<button class="ck-cat ${x.id==cat?'on':''}" data-c="${x.id}"><i>${String(i+1).padStart(2,'0')}</i>${x.name}</button>`).join('');c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash='check-'+b.dataset.c})}
+ function fromHash(){const h=location.hash.slice(1);if(!h.startsWith('check'))return;const id=h.split('-')[1];if(id&&CATS.some(x=>x.id==id))cat=id;cats()}
+ addEventListener('hashchange',fromHash);fromHash();
  function render(){
   if(!data){root.innerHTML='<div class="ck-load">불러오는 중…</div>';return}
   const sec=data.secs.find(s=>s.n==tab)||data.secs[0];

@@ -362,6 +362,10 @@ body{min-height:900px}
 .ck-ft{display:flex;justify-content:space-between;margin-top:12px;font-weight:700}.ck-ft em{font-style:normal;color:#b3121b;letter-spacing:2px}
 .ck-cr{display:flex;gap:14px;justify-content:center;align-items:center;font:11px var(--mono);color:#777;margin:26px 0 8px}.ck-cr a{color:#bbb;text-decoration:none;border-bottom:1px solid #555;padding-bottom:1px}.ck-cr a:hover{color:#fff}
 @media (max-width:1100px){.ckp{padding:22px 14px 20px}.ck-th,.ck-row{grid-template-columns:16px repeat(5,14px) 1fr repeat(5,14px) 16px;gap:3px}.ck-c{width:13px;height:13px}.ck-t{font-size:12px}.ck-th em{font-size:0}.ck-th em:after{content:'항목';font-size:9.5px}.ck-bub{width:210px}}
+.ck-cats{display:flex;justify-content:center;gap:4px;padding:26px 0 0;border-bottom:1px solid #2e2e31;margin:0 50px}
+.ck-cat{height:40px;padding:0 16px 1px;border:0;border-bottom:2px solid transparent;background:none;color:#888;font:14px 'Noto Sans KR',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-bottom:-1px}
+.ck-cat i{font:11px var(--mono);font-style:normal;color:#666}.ck-cat:hover{color:#ddd}.ck-cat.on{color:#eee;font-weight:700;border-bottom-color:#b3121b}.ck-cat.on i{color:#b3121b}
+@media (max-width:1100px){.ck-cats{margin:0 16px;padding-top:18px}}
 /* 글자 정중앙 보정 */.rc-tabs button{padding-bottom:2px}.rc-tabs button.on{padding-bottom:1.75px}.qtop button{padding-bottom:.75px}.ge-open{padding-bottom:1.2px}.sim .tabs button{padding-bottom:1.65px}.rcpt .rc-tg{padding-bottom:1.25px}.gstack{padding-top:1px}
 </style>
 </head>
@@ -379,6 +383,7 @@ body{min-height:900px}
  <a href="#people" data-p="people">인물</a>
  <a href="#qna" data-p="qna">문답</a>
  <a href="#check" data-p="check">체크리스트</a>
+ <a href="#check-gn" class="sub" data-p="check-gn"><span class="tree">└ </span>가능충 농도</a>
  <a href="#fortune" data-p="fortune">궁합</a>
  <a href="#home" data-p="home">주거지역</a>
  <a href="#home-a" class="sub" data-p="home-a"><span class="tree">└ </span>상혁이네</a>
@@ -433,6 +438,7 @@ body{min-height:900px}
 </div></section>
 <section class="page" id="p-check"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · CHECKLIST</div><h2 class="serif">체크리스트</h2></div><div class="qtop"><span id="ck-st">가능충 농도 체크리스트</span><button id="ck-edit">체크하기</button></div></div>
+ <div class="ck-cats" id="ck-cats"></div>
  <div class="sec" id="ck-root"></div>
  <div class="qpw" id="ck-pw"><div class="qpwb"><b>비밀번호</b><input id="ck-pwi" type="password" placeholder="체크하려면 비밀번호"><div class="qpwr"><button id="ck-pwx" class="ghost">취소</button><button id="ck-pwok">확인</button></div></div></div>
 </div></section>
@@ -493,12 +499,12 @@ body{min-height:900px}
 <script src="street.js?v=20261122a"></script>
 <script src="marker.js?v=20261122e"></script>
 <script src="qna.js?v=20261203e" defer></script>
-<script src="check.js?v=20261205a" defer></script>
+<script src="check.js?v=20261205b" defer></script>
 <script>
 // ── 페이지 전환
 function route(){
  const h=(location.hash||'#main').slice(1);
- const map={};const p=h;
+ const map={'check-gn':1};const p=h.startsWith('check')?'check':h;
  const el=document.getElementById('p-'+p)?p:'main';
  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+el));
  document.querySelectorAll('.side a[data-p]').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+h||(!a.classList.contains('sub')&&a.dataset.p===el&&!map[h])));
