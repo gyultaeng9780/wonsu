@@ -37,6 +37,7 @@
   root.querySelectorAll('.ck-c').forEach(b=>b.onclick=()=>{if(!edit)return;const r=+b.dataset.r,s=b.dataset.s,l=+b.dataset.l;const it=sec.items.find(x=>x.r==r);const nv=it[s]===l?-1:l;const old=it[s];it[s]=nv;render();
    post({type:'chk',side:s,r,lv:nv}).then(j=>{if(j.ok===false){it[s]=old;render();flash('비밀번호를 다시 확인해 주세요')}}).catch(()=>{it[s]=old;render();flash('저장 실패')})});
   root.querySelectorAll('.ck-pen').forEach(b=>b.onclick=()=>{const k=b.dataset.m+b.dataset.s;open=open==k?null:k;render()});
+  root.querySelectorAll('.ck-pen.has').forEach(b=>{b.onmouseenter=()=>{if(open)return;hideTip();const s=b.dataset.s,t=memos[b.dataset.m+s];if(!t)return;const p=root.querySelector('.ckp'),d=document.createElement('div');d.className='ck-bub tip '+s;d.innerHTML=`<b>${NM[s]}의 메모</b><p>${esc(t)}</p>`;p.appendChild(d);place(d,b,s,p)};b.onmouseleave=hideTip});
   if(open)bubble();
  }
  function bubble(){
@@ -45,14 +46,16 @@
   const d=document.createElement('div');d.className='ck-bub '+s;
   d.innerHTML=`<b>${NM[s]}의 메모</b>`+(edit?`<textarea maxlength="300" placeholder="메모를 남겨 주세요">${esc(t)}</textarea><div class="ck-bb"><button class="gh" data-x>닫기</button><button data-sv>저장</button></div>`:`<p>${esc(t)}</p>`);
   p.appendChild(d);
-  const z=p.getBoundingClientRect().width/p.offsetWidth||1,pr=p.getBoundingClientRect(),q=pe.getBoundingClientRect();
-  d.style.top=((q.bottom-pr.top)/z+7)+'px';
-  if(s=='a')d.style.left=((q.left-pr.left)/z-10)+'px';else d.style.right=((pr.right-q.right)/z-10)+'px';
+  hideTip();place(d,pe,s,p);
   if(edit){const ta=d.querySelector('textarea');setTimeout(()=>ta.focus(),20);
    d.querySelector('[data-x]').onclick=()=>{open=null;render()};
    d.querySelector('[data-sv]').onclick=async e=>{const v=ta.value.trim(),k=open,btn=e.currentTarget;btn.textContent='…';
     try{const j=await post({type:'chkm',r,side:s,t:v});if(j.ok){if(v)memos[k]=v;else delete memos[k];open=null;render()}else{btn.textContent='비밀번호 확인';setTimeout(()=>btn.textContent='저장',1500)}}catch(_){btn.textContent='실패';setTimeout(()=>btn.textContent='저장',1500)}}}
  }
+ function place(d,pe,s,p){const z=p.getBoundingClientRect().width/p.offsetWidth||1,pr=p.getBoundingClientRect(),q=pe.getBoundingClientRect();
+  d.style.top=((q.bottom-pr.top)/z+7)+'px';
+  if(s=='a')d.style.left=((q.left-pr.left)/z-10)+'px';else d.style.right=((pr.right-q.right)/z-10)+'px'}
+ function hideTip(){root.querySelectorAll('.ck-bub.tip').forEach(e=>e.remove())}
  function flash(m){st.textContent=m;setTimeout(()=>{if(st.textContent==m)st.textContent=''},2500)}
  document.addEventListener('click',e=>{if(open&&!e.target.closest('.ck-bub,.ck-pen')&&root.contains(document.querySelector('.ck-bub'))){open=null;render()}});
  eb.onclick=()=>{if(edit){edit=false;open=null;eb.textContent='체크하기';render();return}askPw(()=>{edit=true;eb.textContent='체크 끝내기';render()})};
