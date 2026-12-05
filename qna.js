@@ -21,7 +21,7 @@ const QNA_DEFAULT=[
  const sync=()=>root.querySelectorAll('.rc-ri').forEach(el=>{const r=rows.find(x=>x.id==el.dataset.id);if(r)el.querySelectorAll('textarea').forEach(t=>r[t.dataset.k]=t.value)});
  const grp=r=>r.g||'추가';
  function thread(r,k){const key=r.id+'|'+k,cs=cmts.filter(c=>c.q==r.id&&c.k==k),isOpen=open.has(key);
-  const tg=`<button class="rc-tg${isOpen?' on':''}" data-th="${key}">댓글 ${cs.length} <span>${isOpen?'−':'+'}</span></button>`;
+  const tg=`<button class="rc-tg${isOpen?' on':''}${cs.length?' has':''}" data-th="${key}" aria-label="댓글 ${cs.length}개 ${isOpen?'닫기':'열기'}"><svg width="11" height="11" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5A1.5 1.5 0 0 1 3.5 2h9A1.5 1.5 0 0 1 14 3.5v6A1.5 1.5 0 0 1 12.5 11H7l-3.2 2.6V11h-.3A1.5 1.5 0 0 1 2 9.5z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>${cs.length}</span></button>`;
   if(!isOpen)return tg;
   const other=k=='sang'?'su':'sang';
   return tg+`<div class="rc-th">${cs.map(c=>`<div class="rc-cm"><b class="c${c.w=='sang'?'w':'o'}">${NM[c.w]||esc(c.w)}</b><span>${esc(c.t)}</span>${edit?`<button class="rc-del" data-del="${c.id}" title="댓글 지우기">×</button>`:''}</div>`).join('')}
