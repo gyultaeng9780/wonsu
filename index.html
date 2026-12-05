@@ -366,6 +366,11 @@ body{min-height:900px}
 .ck-cat{height:40px;padding:0 16px 1px;border:0;border-bottom:2px solid transparent;background:none;color:#888;font:14px 'Noto Sans KR',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-bottom:-1px}
 .ck-cat i{font:11px var(--mono);font-style:normal;color:#666}.ck-cat:hover{color:#ddd}.ck-cat.on{color:#eee;font-weight:700;border-bottom-color:#b3121b}.ck-cat.on i{color:#b3121b}
 @media (max-width:1100px){.ck-cats{margin:0 16px;padding-top:18px}}
+.ck-tot{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;padding:22px 0;border-bottom:1px dashed #8a8a8a}
+.ck-big{text-align:center;position:relative;padding:10px 0}.ck-big i{display:block;font-style:normal;color:#777;font-size:11px;letter-spacing:4px;text-indent:4px}.ck-big b{display:block;font:700 76px var(--mono);line-height:1;margin-top:6px}
+.ck-stp{position:absolute;right:0;bottom:-10px;transform:rotate(-12deg);border:3px solid #b3121b;color:#b3121b;padding:3px 10px 5px;font:900 16px 'Noto Serif KR',serif;letter-spacing:2px;opacity:.88;background:#e9e6df}
+.ck-ls>div{display:grid;grid-template-columns:1fr 70px 70px;gap:8px;padding:8px 0;border-bottom:1px dotted #b8b4ab;align-items:baseline}.ck-ls>div.h{color:#888;font-size:10.5px;border-bottom:1px solid #aaa}.ck-ls span{text-align:right}.ck-ls>div.h span:first-child{text-align:left}.ck-ls b{font-weight:700}.ck-ls small{color:#888;font-weight:400}.ck-ls .w{color:#b3121b}.ck-ls .o{color:#4a4866}.ck-ls .t{border-top:1px solid #2a2a2a;border-bottom:3px double #2a2a2a;font-weight:700;font-size:13px}
+@media (max-width:1100px){.ck-tot{grid-template-columns:1fr;gap:18px}.ck-big b{font-size:64px}.ck-stp{right:2%;bottom:-14px;font-size:14px}}
 /* 글자 정중앙 보정 */.rc-tabs button{padding-bottom:2px}.rc-tabs button.on{padding-bottom:1.75px}.qtop button{padding-bottom:.75px}.ge-open{padding-bottom:1.2px}.sim .tabs button{padding-bottom:1.65px}.rcpt .rc-tg{padding-bottom:1.25px}.gstack{padding-top:1px}
 </style>
 </head>
@@ -499,7 +504,7 @@ body{min-height:900px}
 <script src="street.js?v=20261122a"></script>
 <script src="marker.js?v=20261122e"></script>
 <script src="qna.js?v=20261205a" defer></script>
-<script src="check.js?v=20261205c" defer></script>
+<script src="check.js?v=20261205d" defer></script>
 <script>
 // ── 페이지 전환
 function route(){
