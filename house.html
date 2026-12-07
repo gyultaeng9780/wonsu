@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .sw.none{background:repeating-linear-gradient(45deg,#555 0 3px,#333 3px 6px)}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .tabs .btn{height:28px;padding:0 8px;font-size:12px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow-y:auto;padding-right:4px}
+.grid{overflow-x:hidden;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow-y:auto;padding-right:4px}
 .grid::-webkit-scrollbar,.opts::-webkit-scrollbar{width:6px}.grid::-webkit-scrollbar-thumb,.opts::-webkit-scrollbar-thumb{background:#444;border-radius:3px}
 .it{background:#2a2a2c;border-radius:6px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;border:1px solid transparent}
 .it:hover{border-color:#666}
@@ -60,7 +60,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 <div class="main">
  <div class="stage">
   <canvas id="view"></canvas>
-  <div class="hint">가구를 눌러 고르고 끌어서 옮기기 · 빈 바닥을 누르면 그 구역 바닥·벽지·문 바꾸기 · R 회전 · Delete 삭제<br>자기 방·자기 쪽 베란다 + 현관·거실·욕실·거실 베란다만 꾸밀 수 있어요</div>
+  <div class="hint">가구를 눌러 고르면 오른쪽에서 색 바꾸기 · 끌어서 옮기기 · 같은 곳을 한 번 더 누르면 아래 가구 고르기 · 빈 바닥을 누르면 그 구역 바닥·벽지·문 바꾸기 · R 회전 · Delete 삭제<br>자기 방·자기 쪽 베란다 + 현관·거실·욕실·거실 베란다만 꾸밀 수 있어요</div>
  </div>
  <div class="panel">
   <div class="card" id="selCard">
@@ -142,9 +142,10 @@ function order(o){return o.k==='_rug'?-1:(o.z>0?syOf(o):o.y+size(o)[1])}
 // ---------- 고르기·옮기기 ----------
 let drag=null,bad=false;
 function pt(e){const r=view.getBoundingClientRect();return[(e.clientX-r.left)/SC,(e.clientY-r.top)/SC]}
-function pick(x,y){let best=null,bo=-1e9;for(const o of S.items){const b=bounds(o);if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]){const v=order(o);if(v>bo){bo=v;best=o}}}return best}
+function hits(x,y){return S.items.filter(o=>{const b=bounds(o);return x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]}).sort((a,b)=>order(b)-order(a))}
+let lastPt=null;function pick(x,y){const h=hits(x,y);if(!h.length)return null;if(sel&&lastPt&&Math.abs(lastPt[0]-x)<2&&Math.abs(lastPt[1]-y)<2){const i=h.indexOf(sel);if(i>=0)return h[(i+1)%h.length]}return h[0]}
 function kids(o){return S.items.filter(c=>c.p===o.id)}
-view.addEventListener('pointerdown',e=>{const[x,y]=pt(e);const o=pick(x,y);
+view.addEventListener('pointerdown',e=>{const[x,y]=pt(e);const o=pick(x,y);lastPt=[x,y];
  if(o){const a=itemArea(o);if(a&&!can(a)){toast((S.who==='sang'?'수연':'상혁')+' 구역이라 꾸밀 수 없어요');return}
   sel=o;area=a;drag={o,sx:x,sy:y,ox:o.x,oy:o.y,kid:kids(o).map(c=>[c,c.x,c.y])};view.setPointerCapture(e.pointerId)}
  else{sel=null;const r=roomAt(x,y);area=r?rk(r):null;if(area&&!can(area)){toast('이 구역은 '+(OWN[area]==='sang'?'상혁':'수연')+'만 꾸밀 수 있어요');area=null}}
@@ -165,7 +166,7 @@ function swatches(box,cur,fn){box.innerHTML='';const n=document.createElement('b
  PRE.forEach((p,i)=>{const b=document.createElement('button');b.className='sw'+(cur===i?' on':'');b.style.background=p.hex;b.title=p.nm;b.onclick=()=>fn(i);box.appendChild(b)})}
 function panel(){const nm=document.getElementById('selName');
  ['bRot','bDel','bUp'].forEach(id=>document.getElementById(id).classList.toggle('dim',!sel));
- if(sel){nm.textContent=sel.k==='_rug'?'러그':C[sel.k].nm;swatches(colR,sel.pi??-1,i=>{sel.pi=i;if(sel.k==='_rug')sel.c=i<0?'#c9c6c0':PRE[i].hex;render()})}else{nm.textContent='없음';colR.innerHTML=''}
+ if(sel){nm.textContent=sel.k==='_rug'?'러그':C[sel.k].nm;swatches(colR,sel.pi??-1,i=>{sel.pi=i;if(sel.k==='_rug')sel.c=i<0?'#c9c6c0':PRE[i].hex;render()})}else{nm.textContent='없음';colR.innerHTML='<span style="font-size:12px;color:#8a8a8a;line-height:24px">집 안의 가구를 누르면 색을 바꿀 수 있어요</span>'}
  areaPanel()}
 document.getElementById('bRot').onclick=()=>rotate();
 document.getElementById('bDel').onclick=()=>del();
