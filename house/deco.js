@@ -6,16 +6,16 @@ const planks=(G,x0,y0,w,h,c,pw,pl,seed)=>{px(G,x0,y0,w,h,c);const sm=D(c,.07);fo
   if(H(r,seed+3)>.5)px(G,x0,y+1,w,1,L(c,.015))}};
 const grid=(G,x0,y0,w,h,c,tw,th,gc,stag)=>{px(G,x0,y0,w,h,c);for(let y=0;y<h;y+=th){px(G,x0,y0+y+th-1,w,1,gc);const o=stag&&((y/th)%2)?tw>>1:0;for(let x=-o;x<w;x+=tw)if(x+tw-1>=0&&x+tw-1<w)px(G,x0+x+tw-1,y0+y,1,th-1,gc)}};
 const FLOOR=[
- {n:'강마루 일자 · 오크',mt:'wood',base:'#c9ad8a',f:(G,x,y,w,h)=>planks(G,x,y,w,h,'#c9ad8a',4,24,1)},
- {n:'강마루 일자 · 월넛',mt:'wood',base:'#7d5f49',f:(G,x,y,w,h)=>planks(G,x,y,w,h,'#7d5f49',4,24,2)},
- {n:'강마루 헤링본',mt:'wood',base:'#c4a481',f:(G,x0,y0,w,h)=>{const c='#c4a481',c2=D(c,.035),sm=D(c,.09);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=Math.floor(x/6),u=x%6,odd=col%2,k=odd?(y+u+600):(y-u+600);let cc=((Math.floor(k/3)+odd)%2)?c:c2;if(k%3===0)cc=sm;px(G,x0+x,y0+y,1,1,cc)}}},
- {n:'포세린 타일 600각',mt:'paint',base:'#d9d8d4',f:(G,x,y,w,h)=>grid(G,x,y,w,h,'#d9d8d4',12,12,'#c3c1bc')},
- {n:'포세린 600×1200',mt:'paint',base:'#cfcbc4',f:(G,x,y,w,h)=>grid(G,x,y,w,h,'#cfcbc4',24,12,'#bab5ad',1)},
+ {n:'강마루 일자 · 오크',mt:'wood',base:'#c9ad8a',f:(G,x,y,w,h)=>planks(G,x,y,w,h,'#c9ad8a',3,16,1)},
+ {n:'강마루 일자 · 월넛',mt:'wood',base:'#7d5f49',f:(G,x,y,w,h)=>planks(G,x,y,w,h,'#7d5f49',3,16,2)},
+ {n:'강마루 헤링본',mt:'wood',base:'#c4a481',f:(G,x0,y0,w,h)=>{const c='#c4a481',c2=D(c,.035),sm=D(c,.09);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const col=Math.floor(x/4),u=x%4,odd=col%2,k=odd?(y+u+600):(y-u+600);let cc=((Math.floor(k/2)+odd)%2)?c:c2;if(k%4===0)cc=sm;px(G,x0+x,y0+y,1,1,cc)}}},
+ {n:'포세린 타일 600각',mt:'paint',base:'#d9d8d4',f:(G,x,y,w,h)=>grid(G,x,y,w,h,'#d9d8d4',6,6,'#c3c1bc')},
+ {n:'포세린 600×1200',mt:'paint',base:'#cfcbc4',f:(G,x,y,w,h)=>grid(G,x,y,w,h,'#cfcbc4',12,6,'#bab5ad',1)},
  {n:'테라조',mt:'paint',base:'#e3ded6',f:(G,x0,y0,w,h)=>{px(G,x0,y0,w,h,'#e3ded6');const cs=['#b9a99a','#9aa3a8','#c98f7a','#8f8a83'];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const r=H(x+7,y+3);if(r>.93)px(G,x0+x,y0+y,1,1,cs[Math.floor(H(x,y)*4)])}grid(G,x0,y0,0,0)}},
- {n:'체커 타일',mt:'paint',base:'#e8e4dc',f:(G,x0,y0,w,h)=>{for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8)px(G,x0+x,y0+y,Math.min(8,w-x),Math.min(8,h-y),((x+y)/8)%2?'#e8e4dc':'#8e8a86')}},
- {n:'데코타일 우드',mt:'wood',base:'#b89d82',f:(G,x,y,w,h)=>planks(G,x,y,w,h,'#b89d82',5,30,5)},
- {n:'욕실 모자이크',mt:'paint',base:'#d6e2e6',f:(G,x,y,w,h)=>grid(G,x,y,w,h,'#d6e2e6',3,3,'#c2d0d5')},
- {n:'대리석',mt:'metal',base:'#ecebe8',f:(G,x0,y0,w,h)=>{grid(G,x0,y0,w,h,'#ecebe8',16,16,'#dcdad5');const v='#d6d3cd';for(const [a,b] of [[2,.55],[-10,.5],[14,.6]]){for(let yy=0;yy<h;yy++){const xx=Math.round(a+yy*b*1.6+Math.sin(yy*.5)*1.2);if(xx>=0&&xx<w)px(G,x0+xx,y0+yy,1,1,v)}}}},
+ {n:'체커 타일',mt:'paint',base:'#e8e4dc',f:(G,x0,y0,w,h)=>{for(let y=0;y<h;y+=5)for(let x=0;x<w;x+=5)px(G,x0+x,y0+y,Math.min(5,w-x),Math.min(5,h-y),((x+y)/5)%2?'#e8e4dc':'#8e8a86')}},
+ {n:'데코타일 우드',mt:'wood',base:'#b89d82',f:(G,x,y,w,h)=>planks(G,x,y,w,h,'#b89d82',3,18,5)},
+ {n:'욕실 모자이크',mt:'paint',base:'#d6e2e6',f:(G,x,y,w,h)=>grid(G,x,y,w,h,'#d6e2e6',2,2,'#c2d0d5')},
+ {n:'대리석',mt:'metal',base:'#ecebe8',f:(G,x0,y0,w,h)=>{grid(G,x0,y0,w,h,'#ecebe8',8,8,'#dcdad5');const v='#d6d3cd';for(const [a,b] of [[2,.55],[-10,.5],[14,.6]]){for(let yy=0;yy<h;yy++){const xx=Math.round(a+yy*b*1.6+Math.sin(yy*.5)*1.2);if(xx>=0&&xx<w)px(G,x0+xx,y0+yy,1,1,v)}}}},
 ];
 // ── 벽 (h = 벽 높이)
 const base=(G,x,y,w,h,c)=>{px(G,x,y+h-3,w,3,D(c,.16));px(G,x,y+h-3,w,1,D(c,.1))};
