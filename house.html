@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>if · 한집 동거 — 원수</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--mono:'JetBrains Mono','Noto Sans KR',monospace;--bg:#2a2a2a;--card:#1f1f1f;--line:#353535;--ink:#ddd;--red:#b3121b;--red2:#ff4b52;--mut:#8a8a8a}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',sans-serif;font-size:13px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.top{height:64px;display:flex;align-items:center;gap:16px;padding:0 24px;border-bottom:1px solid var(--line);background:var(--card)}
+.top a.back{height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #444;border-radius:4px;color:#aaa;font:12px var(--mono)}
+.top h1{font-size:20px;font-weight:900;letter-spacing:1px}
+.top .k{font:12px var(--mono);letter-spacing:6px;color:var(--red)}
+.who{margin-left:auto;display:flex;gap:8px}
+.btn{height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border:1px solid #444;border-radius:4px;font-size:12px;line-height:1;padding-top:1px;white-space:nowrap}
+.btn:hover{border-color:#777}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dim{opacity:.35;pointer-events:none}
+.main{display:flex;gap:16px;padding:16px;align-items:flex-start}
+.stage{flex:1;min-width:0;background:var(--card);border-radius:8px;padding:16px;position:relative}
+#view{display:block;image-rendering:pixelated;margin:0 auto;cursor:default;touch-action:none}
+.hint{margin-top:12px;color:var(--mut);font-size:12px;text-align:center;line-height:1.6}
+.panel{width:340px;flex:none;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border-radius:8px;padding:16px}
+.card h3{font-size:13px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card h3 .s{font-weight:400;color:var(--mut);font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:24px;height:24px;border-radius:4px;border:2px solid transparent;outline:1px solid #0006}
+.sw.on{border-color:#fff}
+.sw.none{background:repeating-linear-gradient(45deg,#555 0 3px,#333 3px 6px)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.tabs .btn{height:28px;padding:0 8px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow-y:auto;padding-right:4px}
+.grid::-webkit-scrollbar,.opts::-webkit-scrollbar{width:6px}.grid::-webkit-scrollbar-thumb,.opts::-webkit-scrollbar-thumb{background:#444;border-radius:3px}
+.it{background:#2a2a2c;border-radius:6px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;border:1px solid transparent}
+.it:hover{border-color:#666}
+.it canvas{image-rendering:pixelated;max-width:100%;max-height:52px}
+.it span{font-size:10px;color:#aaa;text-align:center;line-height:1.2;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.opts{display:flex;flex-wrap:wrap;gap:4px;max-height:120px;overflow-y:auto;margin-bottom:8px}
+.opts .btn{height:28px;font-size:11px;padding:0 8px}
+.lbl{font-size:12px;color:var(--mut);margin:8px 0 4px}
+.sel{font-size:12px;color:#bbb;margin-bottom:8px;min-height:18px}
+.msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;border:1px solid #444;padding:10px 16px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+.msg.on{opacity:1}
+@media(max-width:1100px){.main{flex-direction:column}.panel{width:100%}}
+</style>
+</head>
+<body>
+<div class="top">
+ <a class="back" href="index.html#home">← 원수</a>
+ <div><div class="k">IF · SIMULATION</div><h1>한집 동거 꾸미기</h1></div>
+ <div class="who">
+  <button class="btn" data-who="sang">상혁으로 꾸미기</button>
+  <button class="btn" data-who="su">수연으로 꾸미기</button>
+ </div>
+</div>
+<div class="main">
+ <div class="stage">
+  <canvas id="view"></canvas>
+  <div class="hint">가구를 눌러 고르고 끌어서 옮기기 · 빈 바닥을 누르면 그 구역 바닥·벽지·문 바꾸기 · R 회전 · Delete 삭제<br>자기 방·자기 쪽 베란다 + 현관·거실·욕실·거실 베란다만 꾸밀 수 있어요</div>
+ </div>
+ <div class="panel">
+  <div class="card" id="selCard">
+   <h3>선택한 물건 <span class="s" id="selName">없음</span></h3>
+   <div class="row" style="margin-bottom:8px">
+    <button class="btn" id="bRot">회전</button>
+    <button class="btn" id="bDel">삭제</button>
+    <button class="btn" id="bUp">앞으로</button>
+   </div>
+   <div class="lbl">색상</div>
+   <div class="row" id="selCol"></div>
+  </div>
+  <div class="card" id="areaCard">
+   <h3>구역 꾸미기 <span class="s" id="areaName">빈 바닥을 눌러 주세요</span></h3>
+   <div id="areaBody"></div>
+  </div>
+  <div class="card">
+   <h3>가구·소품 추가 <span class="s">누르면 선택한 구역에 놓여요</span></h3>
+   <div class="tabs" id="tabs"></div>
+   <div class="grid" id="grid"></div>
+  </div>
+  <div class="card">
+   <div class="row">
+    <button class="btn" id="bSave">저장</button>
+    <button class="btn" id="bLoad">불러오기</button>
+    <button class="btn" id="bReset">처음 상태로</button>
+   </div>
+   <div class="lbl">지금은 이 기기(브라우저)에만 저장돼요.</div>
+  </div>
+ </div>
+</div>
+<div class="msg" id="msg"></div>
+<script src="house/cat.js"></script>
+<script src="house/deco.js"></script>
+<script src="house/coh2.js"></script>
+<script>
+(function(){
+const C=CAT.C,PRE=CAT.PRESET,LY=COH2_L[0];
+Object.assign(window,{ENT:1,DS:1,BCLOSED:false,NODOOR:true,BST:'closed',NEWF:true});
+const off=document.createElement('canvas'),view=document.getElementById('view'),vg=view.getContext('2d');
+const AREA={sang:'상혁 방',su:'수연 방',living:'거실·주방',entry:'현관',bath:'욕실',balcony_a:'상혁 쪽 베란다',balcony_b:'수연 쪽 베란다',balcony_c:'거실 베란다'};
+const OWN={sang:'sang',balcony_a:'sang',su:'su',balcony_b:'su'};
+const FURN=new Set(['bed','pcdesk','desk','chair','shelf','counter','fridge','dtable','stool','sofa','ctable','tvstand','shoes','umb','washer','rack','ac','tub','toilet','sink','curtain']);
+const CATS=[['침대','bed'],['책상','desk pcdesk'],['의자','chair'],['수납','shelf'],['주방','counter fridge'],['식탁','dtable'],['스툴','stool'],['소파','sofa'],['테이블','ctable'],['거실장','tvstand'],['현관','shoes umb'],['베란다','washer rack ac'],['욕실','tub toilet sink'],['침구','pillow duvet cushion'],['커튼','curtain'],['러그','_rug'],['소품','*']];
+const fam=k=>k.replace(/(\d)r$/,'$1').replace(/\d+$/,'');
+let S={items:[],deco:{},who:'sang'},sel=null,area=null,seq=1,SC=2,INFO=null;
+
+// ---------- 기본 상태 ----------
+function defaults(){window.PLACED=null;window.DECOSET={sang:{floor:1,wall:9},su:{floor:2,wall:7,wp:7},living:{floor:0,wall:2,door:1},entry:{floor:6,fp:3,wall:0,door:1},bath:{floor:8,wall:4,door:2},balcony_a:{floor:5},balcony_b:{floor:9},balcony_c:{floor:3}};
+ COH2(off,LY);const it=window.__PL.map(o=>({...o,id:seq++,pi:-1}));
+ // 위에 얹힌 소품의 받침 연결
+ for(const o of it)if(o.z>0){const c=ctr(o);const b=it.filter(f=>f.z===0&&f.k!=='_rug'&&inFp(f,c)).pop();if(b)o.p=b.id}
+ return{items:it,deco:JSON.parse(JSON.stringify(window.DECOSET)),who:S.who||'sang'}}
+const rotM=(k,r)=>CAT.rot(C[k],r||0);
+function size(o){if(o.k==='_rug')return[o.w,o.d,1];const q=rotM(o.k,o.r);return[q.W,q.D,Math.max(...q.bs.map(b=>b.z+b.h))]}
+const ctr=o=>{const[w,d]=size(o);return[o.x+w/2,o.y+d/2]};
+const inFp=(f,[x,y])=>{const[w,d]=size(f);return x>=f.x&&x<f.x+w&&y>=f.y&&y<f.y+d};
+function surf(f,[x,y]){if(f.k==='_rug')return 0;const q=rotM(f.k,f.r);let t=0;for(const b of q.bs){if(x-f.x>=b.x&&x-f.x<b.x+b.w&&y-f.y>=b.y&&y-f.y<b.y+b.d)t=Math.max(t,b.z+b.h)}return t}
+function roomAt(x,y){return INFO&&INFO.rooms.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y-(r.t==='balcony'?0:0)&&y<r.y+r.d)}
+const rk=r=>r.t==='balcony'?'balcony_'+(r.side||'c'):r.t;
+const can=key=>!OWN[key]||OWN[key]===S.who;
+function itemArea(o){const r=roomAt(...ctr(o));return r?rk(r):null}
+
+// ---------- 그리기 ----------
+function render(){window.PLACED=S.items.map(o=>({...o,sy:o.z>0?syOf(o):0}));window.DECOSET=S.deco;COH2(off,LY);INFO=window.__C;
+ SC=Math.max(1,Math.floor(Math.min((view.parentNode.clientWidth-32)/off.width,(innerHeight-140)/off.height)*2)/2);
+ const W=Math.round(off.width*SC),H=Math.round(off.height*SC);if(view.width!==W||view.height!==H){view.width=W;view.height=H}
+ vg.imageSmoothingEnabled=false;vg.clearRect(0,0,W,H);vg.drawImage(off,0,0,W,H);
+ // 잠긴 구역 흐리게
+ for(const r of INFO.rooms)if(!can(rk(r))){vg.fillStyle='#1f1f1f66';vg.fillRect(r.x*SC,(r.y-INFO.wh)*SC,r.w*SC,(r.d+INFO.wh)*SC)}
+ if(area){const r=INFO.rooms.find(r=>rk(r)===area);if(r){vg.strokeStyle='#ff4b52';vg.setLineDash([6,4]);vg.lineWidth=2;vg.strokeRect(r.x*SC+1,r.y*SC+1,r.w*SC-2,r.d*SC-2);vg.setLineDash([])}}
+ if(sel){const b=bounds(sel);vg.strokeStyle=bad?'#ff4b52':'#fff';vg.lineWidth=2;vg.strokeRect(b[0]*SC-1,b[1]*SC-1,(b[2]-b[0])*SC+2,(b[3]-b[1])*SC+2);
+  const[w,d]=size(sel);vg.fillStyle=bad?'#ff4b5244':'#ffffff22';vg.fillRect(sel.x*SC,sel.y*SC,w*SC,d*SC)}
+ panel()}
+function syOf(o){const b=S.items.find(f=>f.id===o.p);return b?b.y+size(b)[1]+.01+(o.seq||o.id)*1e-5:o.y+size(o)[1]}
+function bounds(o){const[w,d,h]=size(o);return[o.x,o.y-o.z-(o.k==='_rug'?0:h),o.x+w,o.y-o.z+d]}
+function order(o){return o.k==='_rug'?-1:(o.z>0?syOf(o):o.y+size(o)[1])}
+
+// ---------- 고르기·옮기기 ----------
+let drag=null,bad=false;
+function pt(e){const r=view.getBoundingClientRect();return[(e.clientX-r.left)/SC,(e.clientY-r.top)/SC]}
+function pick(x,y){let best=null,bo=-1e9;for(const o of S.items){const b=bounds(o);if(x>=b[0]&&x<b[2]&&y>=b[1]&&y<b[3]){const v=order(o);if(v>bo){bo=v;best=o}}}return best}
+function kids(o){return S.items.filter(c=>c.p===o.id)}
+view.addEventListener('pointerdown',e=>{const[x,y]=pt(e);const o=pick(x,y);
+ if(o){const a=itemArea(o);if(a&&!can(a)){toast((S.who==='sang'?'수연':'상혁')+' 구역이라 꾸밀 수 없어요');return}
+  sel=o;area=a;drag={o,sx:x,sy:y,ox:o.x,oy:o.y,kid:kids(o).map(c=>[c,c.x,c.y])};view.setPointerCapture(e.pointerId)}
+ else{sel=null;const r=roomAt(x,y);area=r?rk(r):null;if(area&&!can(area)){toast('이 구역은 '+(OWN[area]==='sang'?'상혁':'수연')+'만 꾸밀 수 있어요');area=null}}
+ render()});
+view.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pt(e);const o=drag.o,dx=Math.round(x-drag.sx),dy=Math.round(y-drag.sy);o.x=drag.ox+dx;o.y=drag.oy+dy;for(const[c,cx,cy]of drag.kid){c.x=cx+dx;c.y=cy+dy}
+ if(o.z>0||isObj(o)&&!drag.kid.length)settle(o);bad=!valid(o);req()});
+view.addEventListener('pointerup',()=>{if(!drag)return;const o=drag.o;if(!valid(o)){o.x=drag.ox;o.y=drag.oy;for(const[c,cx,cy]of drag.kid){c.x=cx;c.y=cy}settle(o);toast('여기엔 놓을 수 없어요')}bad=false;area=itemArea(o)||area;drag=null;render()});
+let rq=0;const req=()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})};
+const isObj=o=>o.k!=='_rug'&&!FURN.has(fam(o.k));
+function settle(o){if(!isObj(o))return;const c=ctr(o);let best=null,bt=0;for(const f of S.items){if(f===o||f.z>0||f.k==='_rug'||isObj(f))continue;if(inFp(f,c)){const t=surf(f,c);if(t>bt){bt=t;best=f}}}if(best){o.z=bt;o.p=best.id;o.seq=seq++}else{o.z=0;delete o.p}}
+function valid(o){const[w,d]=size(o);const r1=roomAt(o.x,o.y),r2=roomAt(o.x+w-1,o.y+d-1);if(!r1||r1!==r2)return false;if(!can(rk(r1)))return false;
+ if(o.z>0||o.k==='_rug'||isObj(o))return true;
+ for(const f of S.items){if(f===o||f.z>0||f.k==='_rug'||isObj(f))continue;const[fw,fd]=size(f);if(o.x<f.x+fw&&o.x+w>f.x&&o.y<f.y+fd&&o.y+d>f.y)return false}return true}
+
+// ---------- 선택 패널 ----------
+const colR=document.getElementById('selCol');
+function swatches(box,cur,fn){box.innerHTML='';const n=document.createElement('button');n.className='sw none'+(cur<0?' on':'');n.title='기본';n.onclick=()=>fn(-1);box.appendChild(n);
+ PRE.forEach((p,i)=>{const b=document.createElement('button');b.className='sw'+(cur===i?' on':'');b.style.background=p.hex;b.title=p.nm;b.onclick=()=>fn(i);box.appendChild(b)})}
+function panel(){const nm=document.getElementById('selName');
+ ['bRot','bDel','bUp'].forEach(id=>document.getElementById(id).classList.toggle('dim',!sel));
+ if(sel){nm.textContent=sel.k==='_rug'?'러그':C[sel.k].nm;swatches(colR,sel.pi??-1,i=>{sel.pi=i;if(sel.k==='_rug')sel.c=i<0?'#c9c6c0':PRE[i].hex;render()})}else{nm.textContent='없음';colR.innerHTML=''}
+ areaPanel()}
+document.getElementById('bRot').onclick=()=>rotate();
+document.getElementById('bDel').onclick=()=>del();
+document.getElementById('bUp').onclick=()=>{if(sel&&sel.z>0){sel.seq=seq++;render()}};
+function rotate(){if(!sel||sel.k==='_rug'){if(sel&&sel.k==='_rug'){[sel.w,sel.d]=[sel.d,sel.w];render()}return}const[cx,cy]=ctr(sel),old={x:sel.x,y:sel.y,r:sel.r};sel.r=((sel.r||0)+1)%4;const[w,d]=size(sel);sel.x=Math.round(cx-w/2);sel.y=Math.round(cy-d/2);
+ if(!valid(sel)){Object.assign(sel,old);toast('공간이 좁아 돌릴 수 없어요');return}for(const c of kids(sel))settle(c);settle(sel);render()}
+function del(){if(!sel)return;S.items=S.items.filter(o=>o!==sel&&o.p!==sel.id);sel=null;render()}
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='r'||e.key==='R')rotate();if(e.key==='Delete'||e.key==='Backspace')del();
+ if(sel&&e.key.startsWith('Arrow')){e.preventDefault();const o=sel,ox=o.x,oy=o.y,dx={ArrowLeft:-1,ArrowRight:1}[e.key]||0,dy={ArrowUp:-1,ArrowDown:1}[e.key]||0;o.x+=dx;o.y+=dy;const ks=kids(o);ks.forEach(c=>{c.x+=dx;c.y+=dy});if(!valid(o)){o.x=ox;o.y=oy;ks.forEach(c=>{c.x-=dx;c.y-=dy})}settle(o);render()}});
+
+// ---------- 구역 꾸미기 ----------
+function areaPanel(){const body=document.getElementById('areaBody'),nm=document.getElementById('areaName');if(!area){nm.textContent='빈 바닥을 눌러 주세요';body.innerHTML='';return}
+ nm.textContent=AREA[area];if(body.dataset.k===area+JSON.stringify(S.deco[area]||{}))return;body.dataset.k=area+JSON.stringify(S.deco[area]||{});body.innerHTML='';
+ const q=S.deco[area]=S.deco[area]||{};
+ const part=(label,list,key,pk)=>{const l=document.createElement('div');l.className='lbl';l.textContent=label;body.appendChild(l);const o=document.createElement('div');o.className='opts';
+  list.forEach((d,i)=>{const b=document.createElement('button');b.className='btn'+(q[key]===i?' on':'');b.textContent=d.n;b.onclick=()=>{q[key]=i;render()};o.appendChild(b)});body.appendChild(o);
+  if(q[key]!=null){const s=document.createElement('div');s.className='row';s.style.marginBottom='8px';swatches(s,q[pk]??-1,i=>{q[pk]=i;render()});body.appendChild(s)}};
+ part('바닥',DECO.FLOOR,'floor','fp');if(!area.startsWith('balcony'))part('벽지',DECO.WALL,'wall','wp');if(/living|entry|bath/.test(area))part('문',DECO.DOOR,'door','dp')}
+
+// ---------- 카탈로그 ----------
+const tabs=document.getElementById('tabs'),grid=document.getElementById('grid');let tab=0;
+const allK=Object.keys(C).filter(k=>!/\dr$/.test(k));
+function keysOf(i){const f=CATS[i][1];if(f==='_rug')return['_rug1','_rug2','_rug3'];if(f==='*'){const used=new Set(CATS.flatMap(c=>c[1].split(' ')));return allK.filter(k=>!used.has(fam(k)))}const fs=f.split(' ');return allK.filter(k=>fs.includes(fam(k)))}
+CATS.forEach((c,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=c[0];b.onclick=()=>{tab=i;showTab()};tabs.appendChild(b)});
+const RUGS={_rug1:[40,28,'러그 소'],_rug2:[56,40,'러그 중'],_rug3:[72,48,'러그 대']};
+function thumb(k){const cv=document.createElement('canvas');if(RUGS[k]){const[w,d]=RUGS[k];cv.width=w+2;cv.height=d+2;const g=cv.getContext('2d');g.fillStyle='#c9c6c0';g.fillRect(1,1,w,d);g.fillStyle='#d3d0ca';g.fillRect(3,3,w-4,d-4);return cv}
+ const q=rotM(k,0),h=Math.max(...q.bs.map(b=>b.z+b.h));cv.width=q.W+2;cv.height=q.D+h+2;const g=cv.getContext('2d');CAT.draw(g,C[k],0,1,h+1,false);const s=Math.min(3,Math.floor(52/cv.height)||1,Math.floor(88/cv.width)||1);cv.style.width=cv.width*Math.max(1,s)+'px';return cv}
+function showTab(){[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i===tab));grid.innerHTML='';for(const k of keysOf(tab)){const d=document.createElement('button');d.className='it';d.appendChild(thumb(k));const s=document.createElement('span');s.textContent=RUGS[k]?RUGS[k][2]:C[k].nm;d.appendChild(s);d.onclick=()=>add(k);grid.appendChild(d)}}
+function add(k){const ar=area||(sel&&itemArea(sel));if(!ar){toast('먼저 놓을 구역의 빈 바닥을 눌러 주세요');return}if(!can(ar)){toast('이 구역은 꾸밀 수 없어요');return}
+ const r=INFO.rooms.find(r=>rk(r)===ar);const o=RUGS[k]?{k:'_rug',w:RUGS[k][0],d:RUGS[k][1],c:'#c9c6c0',r:0,z:0,pi:-1}:{k,r:0,z:0,pi:-1};o.id=seq++;o.seq=seq;
+ const[w,d]=size(o);let ok=false;
+ if(sel&&isObj(o)&&!isObj(sel)&&sel.k!=='_rug'){const[cx,cy]=ctr(sel);o.x=Math.round(cx-w/2);o.y=Math.round(cy-d/2);S.items.push(o);settle(o);ok=o.z>0;if(!ok)S.items.pop()}
+ if(!ok){S.items.push(o);const cx=r.x+(r.w>>1),cy=r.y+(r.d>>1);
+  for(let rad=0;rad<200&&!ok;rad+=2)for(let a=0;a<16&&!ok;a++){o.x=Math.round(cx-w/2+Math.cos(a/16*6.283)*rad);o.y=Math.round(cy-d/2+Math.sin(a/16*6.283)*rad);if(isObj(o)){o.z=0;delete o.p}ok=valid(o)}
+  if(!ok){S.items.pop();toast('남는 자리가 없어요');return}}
+ sel=o;area=ar;render()}
+
+// ---------- 저장 ----------
+const KEY='wonsu_house_v1';
+document.getElementById('bSave').onclick=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));toast('저장했어요')}catch(e){toast('저장할 수 없어요')}};
+document.getElementById('bLoad').onclick=()=>{try{const v=JSON.parse(localStorage.getItem(KEY));if(v){S=v;seq=Math.max(0,...S.items.map(o=>o.id||0),...S.items.map(o=>o.seq||0))+1;sel=null;render();toast('불러왔어요')}else toast('저장된 게 없어요')}catch(e){toast('불러올 수 없어요')}};
+document.getElementById('bReset').onclick=()=>{if(!confirmReset)return;S=defaults();sel=null;area=null;render();toast('처음 상태로 돌렸어요')};
+const confirmReset=true;
+document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{S.who=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x===b));if(sel&&!can(itemArea(sel)))sel=null;if(area&&!can(area))area=null;render()});
+let tt;function toast(t){const m=document.getElementById('msg');m.textContent=t;m.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>m.classList.remove('on'),1600)}
+
+S=defaults();try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.items){S=v;seq=Math.max(0,...S.items.map(o=>o.id||0),...S.items.map(o=>o.seq||0))+1}}catch(e){}
+document.querySelector(`[data-who="${S.who}"]`).classList.add('on');showTab();render();addEventListener('resize',()=>render());
+})();
+</script>
+</body>
+</html>
