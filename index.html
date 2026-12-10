@@ -483,6 +483,54 @@ body{min-height:900px}
 @media (max-width:1100px){.zbs{gap:16px 12px}.zbs .zb{width:calc(50% - 6px)}.zbs .pk{height:140px}}
 .gtoast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,16px);height:40px;padding:0 20px 1.3px;border-radius:20px;background:#2a2a2d;border:1px solid #3c3c40;color:#e9e9ea;font:13px 'Noto Sans KR',sans-serif;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:9999;box-shadow:0 8px 24px #0008}.gtoast.on{opacity:1;transform:translate(-50%,0)}.gtoast.err{border-color:#b3121b;color:#ffd0d0}
 /* 글자 정중앙 보정 */.ge-up{padding:0 14px 2.1px}.ge-gb button{padding:0 12px 1.3px}.ge-gb .ge-grp{padding:0 11.3px 1.3px 12.7px}.ge-f button{padding:0 18px 2px}.ge-tabs button{padding:0 12px 1.3px}.rc-tabs button{padding-bottom:2px}.rc-tabs button.on{padding-bottom:1.75px}.qtop button{padding-bottom:.75px}.ge-open{padding-bottom:1.2px}.sim .tabs button{padding-bottom:1.65px}.gstack{padding-top:1px}
+
+/* 인물 이미지 크게 + 흐린 배경 */
+@media(min-width:1101px){
+#p-people .pf{flex:1 1 0;min-height:0;position:relative;overflow:hidden;padding:24px 24px 20px;gap:16px}
+#p-people .pf-v{flex:1 1 0;min-height:0;height:auto;position:relative;z-index:1}
+#p-people .pf-v img{max-height:100%}
+#p-people .pf-c{position:relative;z-index:1}
+}
+#p-people .pf{position:relative;overflow:hidden}
+#p-people .pf-bg{position:absolute;inset:-40px;background:center/cover no-repeat;filter:blur(24px) brightness(.34) saturate(.85);opacity:0;transition:opacity .4s;pointer-events:none;z-index:0}
+#p-people .pf-bg.on{opacity:1}
+#p-people .pf-v,#p-people .pf-c{position:relative;z-index:1}
+
+/* ── 버튼 통일 (사이트 디자인) ── */
+.qtop button,.qbtn button,.qadd button,.qpwr button,.ge-f button,.ck-bb button,.rcpt .qbtn button,.rcpt .qadd button{height:32px;padding-left:14px;padding-right:14px;border-radius:4px;border:1px solid var(--red);background:var(--red);color:#fff;font:12px 'Noto Sans KR',sans-serif;letter-spacing:.02em;transition:background .15s,border-color .15s}
+.qtop button:hover,.qbtn button:hover,.qadd button:hover,.qpwr button:hover,.ge-f button:hover,.ck-bb button:hover{background:#c8161f;border-color:#c8161f}
+.qpwr button.ghost,.ge-f button.ghost,button.ghost,.ge-open,.ge-gb button,.rcpt .rc-add button{height:32px;padding-left:12px;padding-right:12px;border-radius:4px;border:1px solid #444;background:none;color:#bbb;font:12px 'Noto Sans KR',sans-serif;letter-spacing:.02em;transition:border-color .15s,color .15s}
+.qpwr button.ghost:hover,.ge-f button.ghost:hover,button.ghost:hover,.ge-open:hover,.ge-gb button:hover,.rcpt .rc-add button:hover{border-color:var(--red);color:#fff;background:none}
+.ph .ge-open{height:28px}
+.rc-tabs button,.ge-tabs button,.tc-tabs button{height:30px;padding-left:14px;padding-right:14px;border-radius:4px;border:1px solid #3c3c40;background:none;color:#999;font:12px 'Noto Sans KR',sans-serif;font-weight:400}
+.rc-tabs button:hover,.ge-tabs button:hover,.tc-tabs button:hover{border-color:#666;color:#ddd}
+.rc-tabs button.on,.ge-tabs button.on,.tc-tabs button.on.a{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.tc-tabs button.on.b{font-weight:700}
+.tabs button{border-radius:4px;border-color:#3c3c40;color:#aaa}
+.tabs button:hover{border-color:#666;color:#ddd}
+.pf-b,.lb button{border-color:#444;color:#bbb}
+.pf-b:hover,.lb button:hover{border-color:var(--red);color:#fff}
+
+.qtop button,.qbtn button,.qadd button,.qpwr button,.ge-f button,.ck-bb button,.ge-open,.ge-gb button,button.ghost,.rcpt .rc-add button,.rc-tabs button,.ge-tabs button,.tc-tabs button,.tabs button,.sim .tabs button{padding-top:1px;padding-bottom:0}
+.ck-cat{padding-top:2px;padding-bottom:0}
+.rc-tabs button.on{padding-top:1px;padding-bottom:0}
+.sim .tabs button{padding-top:0;padding-bottom:0}
+
+/* 스크롤바 통일 */
+*{scrollbar-width:thin;scrollbar-color:#444 #1a1a1a}
+.box{scrollbar-width:none}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:#1a1a1a;border-radius:4px}
+*::-webkit-scrollbar-thumb{background:#444;border-radius:4px;border:2px solid #1a1a1a}
+*::-webkit-scrollbar-thumb:hover{background:var(--red)}
+*::-webkit-scrollbar-corner{background:transparent}
+.box::-webkit-scrollbar{display:none}
+/* 닫기·화살표 아이콘 버튼 통일 */
+.lb button{width:40px;height:40px;border-radius:50%;border:1px solid #444;background:#1c1c1ee6;color:#bbb;transition:border-color .15s,color .15s}
+.lb button:hover{border-color:var(--red);color:#fff;background:#1c1c1ee6}
+.pf-b{width:34px;height:34px;background:#1c1c1e99}
+.ge-del,.ge-mv{width:24px;height:24px;border-radius:4px;border:1px solid #444;background:#1c1c1ee6;color:#bbb;transition:background .15s,border-color .15s,color .15s}
+.ge-del:hover,.ge-mv:hover{background:var(--red);border-color:var(--red);color:#fff}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
@@ -541,7 +589,7 @@ body{min-height:900px}
 <section class="page" id="p-people"><div class="box">
  <div class="ph"><div><div class="k">FILE 0429 · 인물</div><h2 class="serif">인물</h2></div><div class="ged"><p>No.01 · No.02</p><button class="ge-open" data-tab="frame">이미지 편집</button></div></div>
  <div class="pf">
-  <div class="pf-v"><img id="pf-img" alt="" loading="lazy" decoding="async"></div>
+  <div class="pf-bg" id="pf-bg"></div><div class="pf-v"><img id="pf-img" alt="" loading="lazy" decoding="async"></div>
   <div class="pf-c"><button class="pf-b" id="pf-p" aria-label="이전"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M10 3L5 8L10 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="pf-n">1 / 2</span><button class="pf-b" id="pf-x" aria-label="다음"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3L11 8L6 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
  </div>
 </div></section>
@@ -727,5 +775,6 @@ route();setTimeout(()=>document.querySelectorAll('.page.on').forEach(p=>p._up&&p
 </script>
 
 <script src="gal-edit.js?v=20261205q" defer></script><script src="sim.js?v=20261206a" defer></script>
+<script>(function(){const i=document.getElementById('pf-img'),g=document.getElementById('pf-bg');if(!i||!g)return;const up=()=>{const u=i.currentSrc||i.src;if(u){g.style.backgroundImage='url("'+u+'")';g.classList.add('on')}};i.addEventListener('load',up);if(i.complete)up();new MutationObserver(up).observe(i,{attributes:true,attributeFilter:['src']})})();</script>
 </body>
 </html>

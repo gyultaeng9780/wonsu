@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
 .tabs .btn{height:28px;padding:0 8px;font-size:12px}
 .grid{overflow-x:hidden;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:300px;overflow-y:auto;padding-right:4px}
-.grid::-webkit-scrollbar,.opts::-webkit-scrollbar{width:6px}.grid::-webkit-scrollbar-thumb,.opts::-webkit-scrollbar-thumb{background:#444;border-radius:3px}
+*{scrollbar-width:thin;scrollbar-color:#444 #1a1a1a}*::-webkit-scrollbar{width:8px;height:8px}*::-webkit-scrollbar-track{background:#1a1a1a;border-radius:4px}*::-webkit-scrollbar-thumb{background:#444;border-radius:4px;border:2px solid #1a1a1a}*::-webkit-scrollbar-thumb:hover{background:var(--red)}
 .it{background:#2a2a2c;border-radius:6px;height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;border:1px solid transparent}
 .it:hover{border-color:#666}
 .it canvas{image-rendering:pixelated;max-width:100%;max-height:52px}
